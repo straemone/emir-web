@@ -1,0 +1,29 @@
+/* Небо, частицы и курсор (js/fx.js) */
+body::before {
+  content: ''; position: fixed; inset: -10%; z-index: -2; pointer-events: none;
+  background:
+    radial-gradient(40% 35% at 18% 28%, rgba(124, 77, 255, 0.26), transparent 70%),
+    radial-gradient(35% 30% at 84% 20%, rgba(32, 170, 200, 0.18), transparent 70%),
+    radial-gradient(45% 40% at 62% 100%, rgba(242, 130, 90, 0.15), transparent 70%),
+    radial-gradient(30% 25% at 40% 60%, rgba(180, 80, 200, 0.08), transparent 70%),
+    linear-gradient(180deg, var(--night-1), var(--night-0));
+  animation: nebula 40s ease-in-out infinite alternate; will-change: transform;
+}
+@keyframes nebula {
+  50% { transform: translate(2%, -1.5%) scale(1.04); }
+  to { transform: translate(-2%, 1%) scale(1.02); }
+}
+.sky-canvas { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+.fx-canvas { position: fixed; inset: 0; z-index: 200; pointer-events: none; }
+.cursor-glow {
+  position: fixed; left: -14px; top: -14px; width: 28px; height: 28px; z-index: 199; pointer-events: none;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 228, 170, 0.55), rgba(242, 184, 91, 0.18) 45%, transparent 70%);
+  transition: width 0.25s var(--spring), height 0.25s var(--spring), left 0.25s var(--spring), top 0.25s var(--spring), opacity 0.2s;
+  will-change: transform;
+}
+.cursor-glow.big { width: 56px; height: 56px; left: -28px; top: -28px; background: radial-gradient(circle, rgba(255, 228, 170, 0.35), rgba(242, 184, 91, 0.12) 50%, transparent 72%); }
+.fly-star {
+  position: fixed; left: -12px; top: -14px; z-index: 210; pointer-events: none;
+  font-size: 26px; color: #ffe39a; text-shadow: 0 0 12px #f2b85b, 0 0 26px rgba(242, 184, 91, 0.8);
+}
