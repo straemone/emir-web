@@ -74,7 +74,7 @@
       body.innerHTML = `
         <div class="panel">
           <h2>Смена пароля</h2>
-          <p class="muted">Нужен текущий пароль. Новый — не короче 4 символов.</p>
+          <p class="muted">Нужен текущий пароль. Новый — не короче 6 символов.</p>
           <form class="form" id="pw-f" style="margin-top:16px;max-width:460px">
             <label class="field"><span>Текущий пароль</span><input class="input" type="password" name="old" autocomplete="current-password" required></label>
             <label class="field"><span>Новый пароль</span><input class="input" type="password" name="new1" autocomplete="new-password" required></label>
@@ -85,7 +85,7 @@
         </div>
         <div class="panel">
           <h2>Где хранится аккаунт</h2>
-          <p class="muted">Пока сервера нет, аккаунт хранится в браузере этого компьютера. Пароль хранится не открытым текстом, а в виде отпечатка SHA-256. На другом компьютере аккаунта не будет.</p>
+          <p class="muted">Аккаунт и прогресс хранятся на сервере: войди под своим логином на любом компьютере или телефоне — всё будет на месте. Пароль сервер хранит не открытым текстом, а в зашифрованном виде.</p>
         </div>`;
       body.querySelector('#pw-f').addEventListener('submit', async (e) => {
         e.preventDefault();
@@ -202,7 +202,7 @@
         </div>
         <div class="panel danger-zone">
           <h2>Удалить аккаунт</h2>
-          <p class="muted">Удалятся аккаунт, прогресс и результаты контрольных на этом компьютере. Вернуть их будет нельзя.</p>
+          <p class="muted">Удалятся аккаунт, прогресс и результаты контрольных — на сервере и на всех устройствах. Вернуть их будет нельзя.</p>
           <form class="form" id="del-f" style="margin-top:14px;max-width:460px">
             <label class="field"><span>Пароль для подтверждения</span><input class="input" type="password" name="pw" autocomplete="current-password" required></label>
             <div class="form-error" id="del-err"></div>

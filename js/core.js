@@ -4,7 +4,8 @@
  * Всё лежит в одном глобальном объекте window.IS:
  *
  *   IS.util      мелкие помощники (esc, plural, shuffle…)
- *   IS.db        общее хранилище устройства (аккаунты, классы, задания, контрольные)
+ *   IS.db        данные сайта (аккаунты, классы, задания, контрольные, прогресс);
+ *                копия лежит в localStorage, а у вошедших — ещё и на сервере (js/cloud.js)
  *   IS.auth      регистрация, вход, роли и права (can)
  *   IS.store     личное хранилище текущего пользователя
  *   IS.progress  звёзды, цель дня, серия, статистика тренажёров
@@ -13,8 +14,9 @@
  *   IS.route / IS.go — маршруты (#/путь)
  *   IS.registerTrainer — каждый тренажёр сообщает о себе сам
  *
- * Сервера пока нет: всё хранится в localStorage этого браузера.
- * Когда появится сервер (Supabase и т. п.), меняются только IS.db и IS.auth.
+ * Сервер — Supabase (js/cloud.js): вход по логину и паролю, данные учеников и учителей
+ * сохраняются в базе и доступны с любого устройства. Гость занимается без сервера,
+ * его прогресс хранится только в этом браузере.
  */
 (() => {
   'use strict';
@@ -84,9 +86,9 @@
   });
 
   // =====================================================================
-  // Хранилище устройства
+  // Хранилище: localStorage + сервер (IS.cloud)
   // =====================================================================
-  const PREFIX = 'is:';
+  const PREFIX = 'isc:';
   IS.db = {
     get(key, fallback) {
       try {
@@ -96,18 +98,29 @@
         return fallback;
       }
     },
-    set(key, value) {
+    /** Записать значение. opts.local — только в браузер, без отправки на сервер. */
+    set(key, value, opts = {}) {
+      const prev = opts.local ? undefined : IS.db.get(key, undefined);
       try {
         localStorage.setItem(PREFIX + key, JSON.stringify(value));
       } catch {
         // Хранилище недоступно (приватный режим) — данные просто не сохранятся.
       }
+      if (!opts.local) IS.cloud?.onSet(key, prev, value);
     },
     remove(key) {
       try {
         localStorage.removeItem(PREFIX + key);
       } catch {
         /* ничего */
+      }
+    },
+    /** Все ключи хранилища (без префикса). */
+    keys() {
+      try {
+        return Object.keys(localStorage).filter((k) => k.startsWith(PREFIX)).map((k) => k.slice(PREFIX.length));
+      } catch {
+        return [];
       }
     },
     /** Изменить значение функцией: IS.db.update('users', (list) => [...list, user], []) */
@@ -161,31 +174,20 @@
   };
 
   // =====================================================================
-  // Аккаунты
+  // Аккаунты (вход и пароли — на сервере Supabase, см. js/cloud.js)
   // =====================================================================
   const GUEST = { id: 'guest', role: 'guest', name: 'Гость', login: '', classIds: [] };
-  const SESSION = 'session';
-
-  async function hashPassword(password, salt) {
-    const text = `${salt}:${password}`;
-    if (globalThis.crypto?.subtle) {
-      const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
-      return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('');
-    }
-    // Запасной вариант для старых браузеров: простой хеш (не криптостойкий).
-    let h = 5381;
-    for (let i = 0; i < text.length; i++) h = ((h << 5) + h + text.charCodeAt(i)) | 0;
-    return 'x' + (h >>> 0).toString(16);
-  }
+  const SESSION = 'me';
+  const MIN_PASSWORD = 6;
 
   const users = () => IS.db.get('users', []);
   const saveUsers = (list) => IS.db.set('users', list);
-  /** Публичная часть пользователя, без хеша пароля. */
+  /** Публичная часть пользователя. */
   const pub = (u) => (u ? { id: u.id, role: u.role, name: u.name, login: u.login, classIds: u.classIds || [], createdAt: u.createdAt, avatar: u.avatar } : null);
 
   let current = null;
   function loadSession() {
-    const id = IS.db.get(SESSION, null) || sessionStorage.getItem(PREFIX + SESSION);
+    const id = IS.db.get(SESSION, null);
     const u = id && users().find((x) => x.id === id);
     current = u ? withOwnClasses(pub(u)) : GUEST;
   }
@@ -196,9 +198,17 @@
     }
     return u;
   }
+  const cloud = () => {
+    if (!IS.cloud?.ready()) throw new Error('Нет связи с сервером. Проверь интернет и обнови страницу.');
+    return IS.cloud;
+  };
+  const checkLogin = (login) => {
+    if (!/^[a-z0-9._-]{3,24}$/.test(login)) throw new Error('Логин: 3–24 латинские буквы или цифры');
+  };
 
   IS.auth = {
     ROLES,
+    MIN_PASSWORD,
     roleTitle: (role) => ROLES[role]?.title || 'Гость',
     current: () => current || (loadSession(), current),
     isGuest: () => IS.auth.current().role === 'guest',
@@ -219,60 +229,61 @@
      * Регистрация. role: 'student' | 'teacher' | 'headTeacher'.
      * Ученик может сразу указать код класса.
      */
-    async register({ role, name, login, password, classCode, remember = true }) {
+    async register({ role, name, login, password, classCode }) {
       name = String(name || '').trim().replace(/\s+/g, ' ');
       login = String(login || '').trim().toLowerCase();
       if (!['student', 'teacher', 'headTeacher'].includes(role)) throw new Error('Выбери, кто ты: ученик или учитель');
       if (name.length < 2) throw new Error('Напиши имя');
-      if (!/^[a-z0-9._-]{3,24}$/.test(login)) throw new Error('Логин: 3–24 латинские буквы или цифры');
-      if (String(password || '').length < 4) throw new Error('Пароль — не короче 4 символов');
-      if (users().some((u) => u.login === login)) throw new Error('Такой логин уже занят');
+      checkLogin(login);
+      if (String(password || '').length < MIN_PASSWORD) throw new Error(`Пароль — не короче ${MIN_PASSWORD} символов`);
+      const c = cloud();
       let classIds = [];
-      if (role === 'student' && classCode) {
-        const cls = IS.classes.byCode(classCode);
+      if (role === 'student' && String(classCode || '').trim()) {
+        const cls = await c.classByCode(classCode);
         if (!cls) throw new Error('Класс с таким кодом не найден');
         classIds = [cls.id];
       }
-      const salt = util.id('s');
-      const user = {
-        id: util.id('u'),
-        role,
-        name,
-        login,
-        salt,
-        hash: await hashPassword(password, salt),
-        classIds,
-        avatar: util.rand(0, 5),
-        createdAt: Date.now(),
-      };
-      saveUsers([...users(), user]);
-      IS.auth._start(user, remember);
+      const id = await c.signUp(login, password, { name, role });
+      const user = { id, role, name, login, classIds, avatar: util.rand(0, 5), createdAt: Date.now() };
+      await c.pull();
+      saveUsers([...users().filter((u) => u.id !== id), user]);
+      await c.flush();
+      IS.auth._start(id);
       return IS.auth.current();
     },
 
-    async login(login, password, remember = true) {
+    async login(login, password) {
       login = String(login || '').trim().toLowerCase();
-      const u = users().find((x) => x.login === login);
-      if (!u || (await hashPassword(password, u.salt)) !== u.hash) throw new Error('Неверный логин или пароль');
-      IS.auth._start(u, remember);
+      if (!login || !password) throw new Error('Неверный логин или пароль');
+      const c = cloud();
+      const { id, meta } = await c.signIn(login, password);
+      await c.pull();
+      // Профиля нет (регистрация оборвалась) — создать по данным аккаунта.
+      if (!users().some((u) => u.id === id)) {
+        saveUsers([...users(), { id, role: meta.role || 'student', name: meta.name || login, login, classIds: [], avatar: util.rand(0, 5), createdAt: Date.now() }]);
+      }
+      IS.auth._start(id);
       return IS.auth.current();
     },
 
-    _start(u, remember) {
-      if (remember) IS.db.set(SESSION, u.id);
-      else {
-        IS.db.remove(SESSION);
-        sessionStorage.setItem(PREFIX + SESSION, u.id);
-      }
-      current = withOwnClasses(pub(u));
+    _start(id) {
+      IS.db.set(SESSION, id, { local: true });
+      current = withOwnClasses(pub(users().find((u) => u.id === id)));
       IS.emit('auth', current);
     },
 
+    /** Выйти. Данные аккаунта остаются на сервере, из браузера копия удаляется. */
     logout() {
-      IS.db.remove(SESSION);
-      sessionStorage.removeItem(PREFIX + SESSION);
+      IS.cloud?.signOut();
       current = GUEST;
       IS.emit('auth', current);
+    },
+
+    /** Сервер прислал свежие данные — обновить текущего пользователя. */
+    _sync() {
+      const before = JSON.stringify(current);
+      loadSession();
+      return before !== JSON.stringify(current);
     },
 
     /** Изменить свои данные: имя, аватар. */
@@ -287,28 +298,18 @@
     /** Сменить пароль: нужен текущий. */
     async changePassword(oldPassword, newPassword) {
       const me = IS.auth.current();
-      const u = users().find((x) => x.id === me.id);
-      if (!u || (await hashPassword(oldPassword, u.salt)) !== u.hash) throw new Error('Текущий пароль неверный');
-      if (String(newPassword || '').length < 4) throw new Error('Новый пароль — не короче 4 символов');
-      const salt = util.id('s');
-      const hash = await hashPassword(newPassword, salt);
-      saveUsers(users().map((x) => (x.id === me.id ? { ...x, salt, hash } : x)));
+      if (String(newPassword || '').length < MIN_PASSWORD) throw new Error(`Новый пароль — не короче ${MIN_PASSWORD} символов`);
+      const c = cloud();
+      await c.verifyPassword(me.login, oldPassword, 'Текущий пароль неверный');
+      await c.setPassword(newPassword);
     },
 
-    /** Удалить аккаунт и все личные данные на этом устройстве. Нужен пароль. */
+    /** Удалить аккаунт и все данные на сервере. Нужен пароль. */
     async deleteAccount(password) {
       const me = IS.auth.current();
-      const u = users().find((x) => x.id === me.id);
-      if (!u || (await hashPassword(password, u.salt)) !== u.hash) throw new Error('Пароль неверный');
-      saveUsers(users().filter((x) => x.id !== me.id));
-      try {
-        Object.keys(localStorage)
-          .filter((k) => k.startsWith(`${PREFIX}u:${me.id}:`))
-          .forEach((k) => localStorage.removeItem(k));
-      } catch {
-        /* ничего */
-      }
-      IS.db.update('testResults', (list) => list.filter((r) => r.userId !== me.id), []);
+      const c = cloud();
+      await c.verifyPassword(me.login, password, 'Пароль неверный');
+      await c.deleteMe();
       IS.auth.logout();
     },
 
@@ -316,13 +317,8 @@
     exportData() {
       const me = IS.auth.current();
       const own = {};
-      try {
-        Object.keys(localStorage)
-          .filter((k) => k.startsWith(`${PREFIX}u:${me.id}:`))
-          .forEach((k) => (own[k.slice(`${PREFIX}u:${me.id}:`.length)] = JSON.parse(localStorage.getItem(k))));
-      } catch {
-        /* ничего */
-      }
+      const prefix = `u:${me.id}:`;
+      IS.db.keys().filter((k) => k.startsWith(prefix)).forEach((k) => (own[k.slice(prefix.length)] = IS.db.get(k)));
       return { user: me, exportedAt: new Date().toISOString(), data: own, testResults: IS.db.get('testResults', []).filter((r) => r.userId === me.id) };
     },
 

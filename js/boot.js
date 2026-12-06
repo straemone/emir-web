@@ -51,7 +51,19 @@
   });
   IS.on('render', renderTop);
 
-  window.addEventListener('hashchange', IS.render);
+  // Страницы с данными класса: перед показом подтянуть свежие данные с сервера.
+  const DATA_PAGE = /^(|cabinet|rating|progress|my\/.*|teacher(\/.*)?)$/;
+  window.addEventListener('hashchange', async () => {
+    if (DATA_PAGE.test(IS.path())) await IS.cloud?.refresh();
+    IS.render();
+  });
+  // Сервер прислал новое — перерисовать, если это не тренажёр и не форма.
+  IS.on('cloud-updated', () => {
+    renderTop();
+    if (DATA_PAGE.test(IS.path())) IS.render();
+  });
+
   renderTop();
   IS.render();
+  IS.cloud?.init();
 })();
