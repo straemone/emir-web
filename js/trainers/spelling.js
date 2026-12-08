@@ -15,16 +15,17 @@
 
   const ID = 'spelling';
   const LEVELS = window.IS_WORDS || [];
+  // Иконки уровней — lucide (IS.icon). Цвет один: цвет планеты тренажёра.
   const META = {
-    kids: { icon: '🐣', color: '#8fe3a0' },
-    junior: { icon: '🐝', color: '#f2b85b' },
-    senior: { icon: '🦉', color: '#b49cff' },
-    champion: { icon: '🏆', color: '#ff9fb4' },
+    kids: { icon: 'sprout' },
+    junior: { icon: 'pencil-line' },
+    senior: { icon: 'graduation-cap' },
+    champion: { icon: 'crown' },
   };
   const MODES = [
-    { id: 'train', icon: '✍️', title: 'Тренировка', desc: 'Видишь перевод — пишешь слово по-английски. Ошибочные буквы подсветятся, а подсказка откроет следующую букву.' },
-    { id: 'olympiad', icon: '🏆', title: 'Олимпиада', desc: 'Как на настоящей олимпиаде: слово видит только жюри, ученик называет его по буквам вслух, жюри отмечает ответ.' },
-    { id: 'words', icon: '📖', title: 'Список слов', desc: 'Все слова уровня с переводом и поиском. Отмечай выученные и готовься к раунду.' },
+    { id: 'train', icon: 'keyboard', title: 'Тренировка', desc: 'Видишь перевод — пишешь слово по-английски. Ошибочные буквы подсветятся, а подсказка откроет следующую букву.' },
+    { id: 'olympiad', icon: 'gavel', title: 'Олимпиада', desc: 'Как на настоящей олимпиаде: слово видит только жюри, ученик называет его по буквам вслух, жюри отмечает ответ.' },
+    { id: 'words', icon: 'book-a', title: 'Список слов', desc: 'Все слова уровня с переводом и поиском. Отмечай выученные и готовься к раунду.' },
   ];
   const COUNTS = [10, 20, 30, 0];
   const WORD_FORMS = ['слово', 'слова', 'слов'];
@@ -45,7 +46,7 @@
   // Слова
   // =====================================================================
   const level = (id) => LEVELS.find((l) => l.id === id) || LEVELS[0];
-  const meta = (id) => META[id] || { icon: '🐝', color: '#f2b85b' };
+  const meta = (id) => META[id] || { icon: 'pencil-line' };
   const roundShort = (title) =>
     String(title).replace(/^Round\s*/i, 'R').replace(/Semi Final/i, 'Semi').replace(/Additional Words/i, 'Extra');
 
@@ -152,9 +153,9 @@
     id: ID,
     title: 'Spelling Bee',
     subject: 'english',
-    glyph: '🐝',
+    glyph: 'Aa',
     cls: 'amber',
-    color: '#f2b85b',
+    color: '#e0a458',
     tagline: 'Слова олимпиады 2026–27',
     summary(userId) {
       const s = normalizeState(IS.store.getFor(userId, ID, {}));
@@ -180,9 +181,9 @@
     const n = wordsOf(s.level, pickedRounds(s, s.level)).length;
     const size = s.count ? Math.min(s.count, n) : n;
     const what = `${levelTitle(s.level)} · ${fmt(size)} ${plural(size, WORD_FORMS)}`;
-    if (s.mode === 'olympiad') return `🏆 Начать олимпиаду <small>${what}</small>`;
-    if (s.mode === 'words') return `📖 Открыть список <small>${levelTitle(s.level)} · ${fmt(n)}</small>`;
-    return `▶ Играть <small>${what}</small>`;
+    if (s.mode === 'olympiad') return `<span class="sb-play-main">${IS.icon('gavel')}Начать олимпиаду</span><small>${what}</small>`;
+    if (s.mode === 'words') return `<span class="sb-play-main">${IS.icon('book-a')}Открыть список</span><small>${levelTitle(s.level)} · ${fmt(n)}</small>`;
+    return `<span class="sb-play-main">${IS.icon('play')}Играть</span><small>${what}</small>`;
   }
 
   function levelCard(s, l) {
@@ -190,11 +191,11 @@
     const total = levelWords(l.id).length;
     const got = learnedIn(s, l.id);
     const p = total ? Math.round((got / total) * 100) : 0;
-    return `<button class="sb-level ${s.level === l.id ? 'on' : ''}" data-level="${l.id}" style="--c:${m.color}" aria-pressed="${s.level === l.id}">
-      <span class="sb-level-icon">${m.icon}</span>
+    return `<button class="sb-level ${s.level === l.id ? 'on' : ''}" data-level="${l.id}" aria-pressed="${s.level === l.id}">
+      <span class="sb-level-icon">${IS.icon(m.icon, 20)}</span>
       <span class="sb-level-text"><b>${esc(l.title)}</b><small>${esc(l.subtitle || '')}</small></span>
       <span class="sb-level-meta"><span>выучено <b>${fmt(got)}</b> из ${fmt(total)}</span><span class="bar"><i data-width="${Math.max(p, got ? 2 : 0)}%"></i></span></span>
-      <span class="sb-level-check" aria-hidden="true">✓</span>
+      <span class="sb-level-check" aria-hidden="true">${IS.icon('check', 14)}</span>
     </button>`;
   }
 
@@ -206,7 +207,7 @@
     return lvl.rounds
       .map((r) => {
         const on = picked.includes(r.id);
-        return `<button class="chip sb-round ${on ? 'on' : ''}" data-round="${r.id}" aria-pressed="${on}"><span class="sb-tick" aria-hidden="true">✓</span>${esc(r.title)}<small>${fmt(counts[r.id] || 0)}</small></button>`;
+        return `<button class="chip sb-round ${on ? 'on' : ''}" data-round="${r.id}" aria-pressed="${on}"><span class="sb-tick" aria-hidden="true">${IS.icon('check', 12)}</span>${esc(r.title)}<small>${fmt(counts[r.id] || 0)}</small></button>`;
       })
       .join('');
   }
@@ -221,7 +222,7 @@
     const mode = MODES.find((m) => m.id === s.mode);
 
     app.innerHTML = `<div class="wrap sb">
-      <a class="back" href="#/">← Все тренажёры</a>
+      <a class="back" href="#/">${IS.icon('arrow-left', 16)}Все тренажёры</a>
       <header class="trainer-head sb-head">
         ${IS.ui.planet(t, { size: 'md' })}
         <div>
@@ -232,7 +233,7 @@
 
       <section class="panel glow sb-launch">
         <div class="tabs sb-modes" role="tablist" aria-label="Режим">
-          ${MODES.map((m) => `<button role="tab" data-mode="${m.id}" class="${m.id === s.mode ? 'on' : ''}" aria-selected="${m.id === s.mode}"><span class="sb-mode-icon">${m.icon}</span>${m.title}</button>`).join('')}
+          ${MODES.map((m) => `<button role="tab" data-mode="${m.id}" class="${m.id === s.mode ? 'on' : ''}" aria-selected="${m.id === s.mode}"><span class="sb-mode-icon">${IS.icon(m.icon, 16)}</span>${m.title}</button>`).join('')}
         </div>
         <div class="sb-launch-row">
           <p class="sb-mode-desc" id="sb-desc">${mode.desc}</p>
@@ -258,9 +259,9 @@
       </section>
 
       <section class="sb-stats stagger">
-        <div class="panel sb-stat"><span class="sb-stat-icon">🍯</span><b data-count-to="${learned}">0</b><span>выучено слов</span><small>из ${fmt(TOTAL)}</small></div>
-        <div class="panel sb-stat"><span class="sb-stat-icon">✍️</span><b data-count-to="${today.t}">0</b><span>${plural(today.t, ['ответ', 'ответа', 'ответов'])} сегодня</span><small>${today.t ? `верно ${fmt(today.c)}` : 'начни раунд'}</small></div>
-        <div class="panel sb-stat"><span class="sb-stat-icon">🎯</span><b>${acc === null ? '—' : `<span data-count-to="${acc}">0</span>%`}</b><span>точность</span><small>${all.t ? `за всё время · ${fmt(all.t)}` : 'пока нет ответов'}</small></div>
+        <div class="panel sb-stat"><span>Выучено слов</span><b data-count-to="${learned}">0</b><small>из ${fmt(TOTAL)}</small></div>
+        <div class="panel sb-stat"><span>Ответов сегодня</span><b data-count-to="${today.t}">0</b><small>${today.t ? `верно ${fmt(today.c)}` : 'начни раунд'}</small></div>
+        <div class="panel sb-stat"><span>Точность</span><b>${acc === null ? '—' : `<span data-count-to="${acc}">0</span>%`}</b><small>${all.t ? `за всё время · ${fmt(all.t)}` : 'пока нет ответов'}</small></div>
       </section>
     </div>`;
 
@@ -360,6 +361,7 @@
       })
       .join('');
   }
+  const NEXT = `Дальше${IS.icon('arrow-right', 16)}`;
   const sizeClass = (word) => (word.length > 16 ? 'sb-xlong' : word.length > 11 ? 'sb-long' : '');
   const letterCount = (word) => [...word].filter(isLetter).length;
 
@@ -377,12 +379,12 @@
 
     app.innerHTML = `<div class="game sb-game">
       <div class="gtop">
-        <a class="quit" href="#/spelling" aria-label="Выйти">✕</a>
+        <a class="quit" href="#/spelling" aria-label="Выйти">${IS.icon('x')}</a>
         <div class="bar-progress"><i id="sb-bar" style="width:0%"></i></div>
         <span id="sb-num"></span>
       </div>
       <div class="sb-card" id="sb-card">
-        <span class="badge gold sb-tag" id="sb-tag"></span>
+        <span class="badge sb-tag" id="sb-tag"></span>
         <div class="prompt sb-tr" id="sb-tr"></div>
         <div class="sub" id="sb-sub"></div>
         <div class="sb-mask" id="sb-mask" aria-hidden="true"></div>
@@ -390,7 +392,7 @@
       <input class="answer sb-answer" id="sb-input" type="text" lang="en" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" aria-label="Слово по-английски" placeholder="type the word">
       <div class="feedback" id="sb-fb" aria-live="polite"></div>
       <div class="actions">
-        <button class="btn ghost" id="sb-hint">💡 Подсказка</button>
+        <button class="btn ghost" id="sb-hint">${IS.icon('lightbulb')}Подсказка</button>
         <button class="btn" id="sb-check">Проверить</button>
       </div>
       <p class="sb-keys"><span class="kbd">Enter</span> проверить · дальше</p>
@@ -410,7 +412,7 @@
     };
 
     function fill(w) {
-      $('#sb-tag').textContent = `${meta(w.level).icon} ${levelTitle(w.level)} · ${level(w.level).rounds.find((r) => r.id === w.round)?.title || ''}`;
+      $('#sb-tag').textContent = `${levelTitle(w.level)} · ${level(w.level).rounds.find((r) => r.id === w.round)?.title || ''}`;
       const tr = $('#sb-tr');
       tr.textContent = w.tr || '—';
       tr.classList.toggle('sb-tr-long', (w.tr || '').length > 22);
@@ -422,7 +424,7 @@
       input.readOnly = false;
       input.classList.remove('good', 'bad');
       fb.innerHTML = '';
-      checkBtn.textContent = 'Проверить';
+      checkBtn.innerHTML = 'Проверить';
       hintBtn.hidden = false;
       hintBtn.disabled = false;
       state = 'answer';
@@ -497,9 +499,9 @@
           setLearned(w, true);
           ss.newLearned = (ss.newLearned || 0) + 1;
         }
-        fb.innerHTML = `<span class="good sb-pop">Верно! ✦</span>${hinted ? '<div class="sb-note">С подсказкой — слово пока не засчитано в выученные</div>' : ''}`;
-        checkBtn.textContent = 'Дальше →';
-        IS.fx.burstAt(mask, { count: 18, speed: 0.9, ring: 60, colors: ['#5fe0a0', '#b8ffd9', '#ffffff', '#ffd98f'] });
+        fb.innerHTML = `<span class="good sb-pop">${IS.star(16, 'sb-ok-star')}Верно</span>${hinted ? '<div class="sb-note">С подсказкой — слово пока не засчитано в выученные</div>' : ''}`;
+        checkBtn.innerHTML = NEXT;
+        IS.fx.burstAt(mask, { count: 18, speed: 0.9, ring: 60, colors: ['#4cc38a', '#a6e3c4', '#eef0f5', '#f2b85b'] });
         const my = tick;
         IS.ui.later(() => my === tick && state === 'done' && next(), 900);
       } else {
@@ -511,8 +513,8 @@
         const typed = [...val.trim()]
           .map((c, i) => `<span class="${norm(c) === nw[i] ? 'ok' : 'bad'}">${c === ' ' ? '&nbsp;' : esc(c)}</span>`)
           .join('');
-        fb.innerHTML = `<span class="bad">Почти! Правильно: <b class="sb-right">${esc(w.word)}</b></span><div class="sb-typed">Ты написал: <span class="sb-typed-word">${typed}</span></div>`;
-        checkBtn.textContent = 'Дальше →';
+        fb.innerHTML = `<span class="bad">Почти. Правильно: <b class="sb-right">${esc(w.word)}</b></span><div class="sb-typed">Ты написал: <span class="sb-typed-word">${typed}</span></div>`;
+        checkBtn.innerHTML = NEXT;
       }
       input.focus();
     }
@@ -571,10 +573,10 @@
 
   function stars(p) {
     const n = p >= 90 ? 3 : p >= 70 ? 2 : p >= 40 ? 1 : 0;
-    return `<div class="result-stars">${[0, 1, 2].map((i) => `<span class="${i < n ? '' : 'off'}">★</span>`).join('')}</div>`;
+    return `<div class="result-stars">${[0, 1, 2].map((i) => `<span class="${i < n ? '' : 'off'}">${IS.star(40)}</span>`).join('')}</div>`;
   }
   const cheer = (p) =>
-    p === 100 ? 'Идеально! Ни одной ошибки 🏆' : p >= 90 ? 'Блестяще! Почти без ошибок ✨' : p >= 70 ? 'Хороший раунд! Ещё немного — и будет идеально' : p >= 40 ? 'Неплохо. Повтори ошибки — и станет легче' : 'Не сдавайся: повтори слова в списке и попробуй ещё раз';
+    p === 100 ? 'Ни одной ошибки' : p >= 90 ? 'Почти без ошибок' : p >= 70 ? 'Хороший раунд. Ещё немного — и будет без ошибок' : p >= 40 ? 'Неплохо. Повтори ошибки — и станет легче' : 'Повтори слова в списке и попробуй ещё раз';
 
   function trainResult(app, ss) {
     const total = ss.results.length;
@@ -586,11 +588,11 @@
     app.innerHTML = `<div class="game result sb-result">
       ${stars(p)}
       <div class="big"><span id="sb-score">0</span><span class="sb-of">/${total}</span></div>
-      <p class="sb-result-line">${p}% верно · ${esc(ss.label)}${ss.newLearned ? ` · <span class="sb-new">+${ss.newLearned} ${plural(ss.newLearned, ['новое слово', 'новых слова', 'новых слов'])} в копилке 🍯</span>` : ''}</p>
+      <p class="sb-result-line">${p}% верно · ${esc(ss.label)}${ss.newLearned ? ` · <span class="sb-new">+${ss.newLearned} ${plural(ss.newLearned, ['новое слово', 'новых слова', 'новых слов'])} в копилке</span>` : ''}</p>
       <p class="lead">${cheer(p)}</p>
       ${mistakes.length ? `<h3 class="sb-list-title">Ошибки</h3><ul class="list sb-mistakes stagger">${mistakes.map((r) => `<li><b>${esc(r.word)}</b><span>${esc(r.tr)}</span></li>`).join('')}</ul>` : ''}
       <div class="actions sb-result-actions">
-        ${mistakes.length ? `<button class="btn" id="sb-retry">↻ Повторить ошибки</button>` : ''}
+        ${mistakes.length ? `<button class="btn" id="sb-retry">${IS.icon('rotate-ccw')}Повторить ошибки</button>` : ''}
         <button class="btn ${mistakes.length ? 'ghost' : ''}" id="sb-again">Ещё раунд</button>
         <a class="btn ghost" href="#/">В космос</a>
       </div>
@@ -624,27 +626,27 @@
 
     app.innerHTML = `<div class="game sb-olymp">
       <div class="gtop">
-        <a class="quit" href="#/spelling" aria-label="Выйти">✕</a>
+        <a class="quit" href="#/spelling" aria-label="Выйти">${IS.icon('x')}</a>
         <div class="bar-progress"><i id="sb-bar" style="width:0%"></i></div>
         <span id="sb-num"></span>
       </div>
-      <span class="badge sb-jury">⚖️ Экран жюри · ученик называет слово по буквам</span>
+      <span class="badge sb-jury">${IS.icon('gavel', 14)}Экран жюри · ученик называет слово по буквам</span>
       <div class="sb-ocard" id="sb-ocard">
         <div class="prompt sb-oword" id="sb-oword"></div>
         <div class="sb-spell" id="sb-spell" aria-hidden="true"></div>
         <div class="sub sb-otr" id="sb-otr"></div>
       </div>
       <div class="sb-score">
-        <span class="badge good">✓ <b id="sb-ok">0</b></span>
-        <span class="badge bad">✕ <b id="sb-bad">0</b></span>
+        <span class="badge good">${IS.icon('check', 14)}<b id="sb-ok">0</b></span>
+        <span class="badge bad">${IS.icon('x', 14)}<b id="sb-bad">0</b></span>
       </div>
       <div class="actions sb-verdict">
-        <button class="btn sb-yes" id="sb-yes">✓ Верно <span class="kbd">1</span></button>
-        <button class="btn danger sb-no" id="sb-no">✕ Неверно <span class="kbd">2</span></button>
+        <button class="btn sb-yes" id="sb-yes">${IS.icon('check')}Верно <span class="kbd">1</span></button>
+        <button class="btn danger sb-no" id="sb-no">${IS.icon('x')}Неверно <span class="kbd">2</span></button>
       </div>
       <div class="actions">
         <button class="btn ghost sm" id="sb-tt">Перевод <span class="kbd">T</span></button>
-        <button class="btn ghost sm" id="sb-undo">↶ Отменить <span class="kbd">Z</span></button>
+        <button class="btn ghost sm" id="sb-undo">${IS.icon('undo-2')}Отменить <span class="kbd">Z</span></button>
       </div>
       <div class="sb-trail" id="sb-trail" aria-label="Ответы"></div>
     </div>`;
@@ -701,7 +703,7 @@
       IS.progress.record(ID, ok, { tags: [w.level], item: w.word, el: $('#sb-oword') });
       if (ok && !wasLearned) setLearned(w, true);
       const btn = ok ? $('#sb-yes') : $('#sb-no');
-      if (ok) IS.fx.burstAt(btn, { count: 16, colors: ['#5fe0a0', '#b8ffd9', '#ffffff'] });
+      if (ok) IS.fx.burstAt(btn, { count: 16, colors: ['#4cc38a', '#a6e3c4', '#eef0f5'] });
       else IS.fx.shake(card);
       ss.i++;
       if (ss.i >= ss.words.length) {
@@ -752,7 +754,7 @@
       <p class="sb-result-line">Олимпиада · ${esc(ss.label)} · ${p}% верно</p>
       <p class="lead">${cheer(p)}</p>
       <ul class="list sb-olist stagger">${ss.results
-        .map((r, i) => `<li class="${r.ok ? 'ok' : 'bad'}"><span class="sb-onum">${i + 1}</span><b>${esc(r.word)}</b><span>${esc(r.tr)}</span><em>${r.ok ? '✓' : '✕'}</em></li>`)
+        .map((r, i) => `<li class="${r.ok ? 'ok' : 'bad'}"><span class="sb-onum">${i + 1}</span><b>${esc(r.word)}</b><span>${esc(r.tr)}</span><em>${IS.icon(r.ok ? 'check' : 'x', 16)}</em></li>`)
         .join('')}</ul>
       <div class="actions sb-result-actions">
         <button class="btn" id="sb-again">Новая олимпиада</button>
@@ -781,16 +783,16 @@
     const ls = listState;
 
     app.innerHTML = `<div class="wrap sb sb-words">
-      <a class="back" href="#/spelling">← Spelling Bee</a>
+      <a class="back" href="#/spelling">${IS.icon('arrow-left', 16)}Spelling Bee</a>
       <header class="sb-words-head">
         <div>
           <h1>Список слов</h1>
           <p class="lead">Готовься к олимпиаде: ищи слова, смотри перевод и отмечай выученные — нажми на кружок справа.</p>
         </div>
-        <button class="btn sb-train-these" id="sb-train">▶ Учить невыученные</button>
+        <button class="btn sb-train-these" id="sb-train">${IS.icon('play')}Учить невыученные</button>
       </header>
       <div class="panel sb-filters">
-        <label class="sb-search"><span aria-hidden="true">⌕</span><input class="input" id="sb-q" type="search" placeholder="Поиск по слову или переводу" value="${esc(ls.q)}" autocomplete="off" spellcheck="false"></label>
+        <label class="sb-search"><span aria-hidden="true">${IS.icon('search')}</span><input class="input" id="sb-q" type="search" placeholder="Поиск по слову или переводу" value="${esc(ls.q)}" autocomplete="off" spellcheck="false"></label>
         <div class="chips sb-flevels" id="sb-flevels"></div>
         <div class="chips sb-frounds" id="sb-frounds"></div>
       </div>
@@ -799,7 +801,7 @@
         <div class="chips sb-only" id="sb-only">
           <button class="chip" data-only="">Все</button>
           <button class="chip" data-only="new">Не выучены</button>
-          <button class="chip" data-only="done">Выучены ✓</button>
+          <button class="chip" data-only="done">Выучены</button>
         </div>
       </div>
       <ol class="sb-wlist" id="sb-wlist"></ol>
@@ -813,7 +815,7 @@
 
     function paintFilters() {
       $('#sb-flevels').innerHTML = LEVELS.map(
-        (l) => `<button class="chip ${l.id === ls.level ? 'on' : ''}" data-flevel="${l.id}">${meta(l.id).icon} ${esc(l.title)}<small>${fmt(levelWords(l.id).length)}</small></button>`,
+        (l) => `<button class="chip ${l.id === ls.level ? 'on' : ''}" data-flevel="${l.id}">${esc(l.title)}<small>${fmt(levelWords(l.id).length)}</small></button>`,
       ).join('');
       const lvl = level(ls.level);
       $('#sb-frounds').innerHTML =
@@ -838,7 +840,7 @@
         <b class="sb-wword" lang="en">${mark(w.word, q)}</b>
         <span class="sb-wtr">${mark(w.tr, q)}</span>
         <span class="sb-wround" title="${esc(r?.title || '')}">${esc(roundShort(r?.title || ''))}</span>
-        <button class="sb-mark" data-n="${n}" aria-pressed="${learned}" aria-label="${learned ? 'Выучено — снять отметку' : 'Отметить как выученное'}" title="${learned ? 'Выучено' : 'Отметить выученным'}"><span>✓</span></button>
+        <button class="sb-mark" data-n="${n}" aria-pressed="${learned}" aria-label="${learned ? 'Выучено — снять отметку' : 'Отметить как выученное'}" title="${learned ? 'Выучено' : 'Отметить выученным'}"><span>${IS.icon('check', 18)}</span></button>
       </li>`;
     }
 
@@ -866,7 +868,7 @@
       list.innerHTML = '';
       counts();
       if (!filtered.length) {
-        list.innerHTML = `<li class="empty sb-empty"><b>🔭</b>${q ? `Ничего не нашлось по запросу «${esc(ls.q)}»` : 'Здесь пока пусто'}</li>`;
+        list.innerHTML = `<li class="empty sb-empty"><b>${IS.icon('telescope', 22)}</b>${q ? `Ничего не нашлось по запросу «${esc(ls.q)}»` : 'Здесь пока пусто'}</li>`;
         $('#sb-more').hidden = true;
         return;
       }
@@ -922,14 +924,14 @@
       b.classList.remove('pop');
       void b.offsetWidth;
       b.classList.add('pop');
-      if (on) IS.fx.burstAt(b, { count: 12, speed: 0.6, ring: 22, colors: ['#5fe0a0', '#b8ffd9', '#ffffff'] });
+      if (on) IS.fx.burstAt(b, { count: 12, speed: 0.6, ring: 22, colors: ['#4cc38a', '#a6e3c4', '#eef0f5'] });
       counts();
     });
     $('#sb-train').addEventListener('click', () => {
       const st = load();
       let pool = wordsOf(ls.level, ls.round ? [ls.round] : []).filter((w) => !isLearned(st, w));
       if (!pool.length) {
-        IS.ui.toast('Все слова здесь уже выучены! 🏆', 'good');
+        IS.ui.toast('Все слова здесь уже выучены', 'good');
         return;
       }
       if (st.shuffle) pool = shuffle(pool);

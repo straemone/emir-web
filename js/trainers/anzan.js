@@ -4,7 +4,7 @@
  * Логика перенесена из PlatformForStudents/trainers/anzan (TypeScript) на обычный JS:
  *   — генератор: промежуточная сумма никогда не уходит ниже нуля (как на абакусе);
  *     в режиме «только −» первое число — «запас», подобранный под вычитаемые;
- *   — расписание показа: отсчёт «На старт / Внимание / Марш!», числа и короткие паузы между ними;
+ *   — расписание показа: отсчёт «На старт / Внимание / Марш», числа и короткие паузы между ними;
  *   — серия, итог серии, режим класса (2–10 игроков на одном экране).
  * Звуков и озвучки нет — так попросили.
  *
@@ -32,13 +32,15 @@
   const modeOf = (id) => MODES.find((m) => m.id === id) || MODES[0];
 
   const PRESETS = [
-    { id: 'novice', title: 'Новичок', emoji: '🌱', note: 'Первые шаги', s: { mode: 'plus', digitsPlus: 1, count: 5, intervalMs: 1200 } },
-    { id: 'pupil', title: 'Ученик', emoji: '📘', note: 'Плюс и минус', s: { mode: 'mixed', digitsPlus: 1, count: 6, intervalMs: 1000 } },
-    { id: 'expert', title: 'Знаток', emoji: '🧠', note: 'Двузначные', s: { mode: 'plus', digitsPlus: 2, count: 6, intervalMs: 1000 } },
-    { id: 'master', title: 'Мастер', emoji: '👑', note: 'Быстро и сложно', s: { mode: 'mixed', digitsPlus: 2, count: 8, intervalMs: 700 } },
-    { id: 'custom', title: 'Свои', emoji: '🛠', note: 'Настрой сам' },
+    { id: 'novice', title: 'Новичок', icon: 'sprout', note: 'Первые шаги', s: { mode: 'plus', digitsPlus: 1, count: 5, intervalMs: 1200 } },
+    { id: 'pupil', title: 'Ученик', icon: 'book-open', note: 'Плюс и минус', s: { mode: 'mixed', digitsPlus: 1, count: 6, intervalMs: 1000 } },
+    { id: 'expert', title: 'Знаток', icon: 'brain', note: 'Двузначные', s: { mode: 'plus', digitsPlus: 2, count: 6, intervalMs: 1000 } },
+    { id: 'master', title: 'Мастер', icon: 'gauge', note: 'Быстро и сложно', s: { mode: 'mixed', digitsPlus: 2, count: 8, intervalMs: 700 } },
+    { id: 'custom', title: 'Свои', icon: 'sliders-horizontal', note: 'Настрой сам' },
   ];
   const presetOf = (id) => PRESETS.find((p) => p.id === id) || PRESETS[0];
+  /** Иконка уровня (линейная, цвет от текста). */
+  const presetIcon = (p, size = 14) => IS.icon(p.icon, size);
 
   const DEFAULT_CUSTOM = { mode: 'plus', digitsPlus: 1, digitsMinus: 1, split: false, allowed: ALL.slice(), count: 5, intervalMs: 1000 };
 
@@ -162,7 +164,7 @@
   // =====================================================================
   // Расписание показа
   // =====================================================================
-  const COUNTDOWN = ['На старт', 'Внимание', 'Марш!'];
+  const COUNTDOWN = ['На старт', 'Внимание', 'Марш'];
   const COUNTDOWN_STEP_MS = 900;
   /** Короткая пауза перед следующим числом: два одинаковых числа подряд видны как два. */
   const blankMs = (interval) => Math.min(150, Math.round(interval * 0.2));
@@ -350,7 +352,7 @@
   const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '−', '0', '⌫'];
   function numpadHtml(ok = 'Проверить') {
     return `<div class="az-pad" role="group" aria-label="Клавиатура с цифрами">
-      ${KEYS.map((k) => `<button type="button" class="az-key ${k === '⌫' || k === '−' ? 'soft' : ''}" data-key="${k}" aria-label="${k === '⌫' ? 'Стереть' : k === '−' ? 'Минус' : k}">${k}</button>`).join('')}
+      ${KEYS.map((k) => `<button type="button" class="az-key ${k === '⌫' || k === '−' ? 'soft' : ''}" data-key="${k}" aria-label="${k === '⌫' ? 'Стереть' : k === '−' ? 'Минус' : k}">${k === '⌫' ? IS.icon('delete', 24) : k}</button>`).join('')}
       <button type="button" class="az-key ok" data-key="ok">${esc(ok)}</button>
     </div>`;
   }
@@ -439,9 +441,9 @@
     id: 'anzan',
     title: 'Анзан',
     subject: 'math',
-    glyph: '⚡',
+    glyph: '+',
     cls: 'cyan',
-    color: '#8ff0e8',
+    color: '#4fc4bd',
     tagline: 'Ментальная арифметика',
     summary(userId) {
       const st = IS.store.getFor(userId, 'anzan', {}) || {};
@@ -475,19 +477,19 @@
       const s = p.id === 'custom' ? normSettings(st.custom) : settingsOf({ ...st, preset: p.id });
       const done = IS.progress.sum(`anzan:${p.id}`).c;
       return `<button type="button" class="panel hover az-lvl ${st.preset === p.id ? 'on' : ''}" data-preset="${p.id}" style="--d:${i}">
-        <span class="az-lvl-emoji">${p.emoji}</span>
+        <span class="az-lvl-emoji">${presetIcon(p, 20)}</span>
         <b class="az-lvl-title">${esc(p.title)}</b>
         <span class="az-lvl-note">${esc(p.note)}</span>
         <span class="az-lvl-tags" data-tags="${p.id}">${pills(s).slice(0, 4).map((t) => `<i>${esc(t)}</i>`).join('')}</span>
-        <span class="az-lvl-done">${done ? `★ ${done} верно` : 'ещё не играли'}</span>
-        <span class="az-lvl-check" aria-hidden="true">✓</span>
+        <span class="az-lvl-done">${done ? `${IS.star(12)} ${done} верно` : 'ещё не играли'}</span>
+        <span class="az-lvl-check" aria-hidden="true">${IS.icon('check', 14)}</span>
       </button>`;
     };
 
     const hist = st.stats.history;
     app.innerHTML = `
       <div class="wrap az-page">
-        <a class="back" href="#/">← Все тренажёры</a>
+        <a class="back" href="#/">${IS.icon('arrow-left', 16)}Все тренажёры</a>
         <div class="trainer-head">
           ${IS.ui.planet(trainer, { size: 'md' })}
           <div>
@@ -504,7 +506,7 @@
               <div class="az-hero-level"><span class="az-hero-emoji" id="az-h-emoji"></span><b id="az-h-title"></b></div>
               <div class="az-hero-pills" id="az-h-pills"></div>
             </div>
-            <button class="btn big az-play-btn" id="az-play" type="button"><span class="az-play-ico">▶</span><span id="az-play-text">Играть</span></button>
+            <button class="btn big az-play-btn" id="az-play" type="button"><span class="az-play-ico">${IS.icon('play', 14)}</span><span id="az-play-text">Играть</span></button>
           </div>
           <div class="az-mode">
             <div class="tabs" id="az-tabs" role="tablist">
@@ -526,7 +528,7 @@
 
         <div class="az-bottom">
           <section class="panel az-stats">
-            <div class="panel-title"><h3>Моя статистика</h3><span class="badge good">сегодня ★ ${today}</span></div>
+            <div class="panel-title"><h3>Моя статистика</h3><span class="az-today" title="Верных ответов сегодня">${IS.star(14)}<b>${today}</b> сегодня</span></div>
             <div class="az-tiles">
               <div class="az-tile-stat"><b data-count="${st.stats.solved}">0</b><span>${plural(st.stats.solved, ['пример решён', 'примера решено', 'примеров решено'])}</span></div>
               <div class="az-tile-stat"><b><span data-count="${acc}">0</span>%</b><span>точность</span><div class="bar good"><i data-width="${acc}%"></i></div></div>
@@ -534,15 +536,15 @@
             </div>
             <h3 class="az-hist-title">Последние серии</h3>
             ${hist.length
-              ? `<ul class="az-hist">${hist.map((h) => `<li><span class="az-hist-p">${presetOf(h.preset).emoji} ${esc(presetOf(h.preset).title)}</span><span class="az-hist-s ${h.correct === h.len ? 'good' : ''}"><b>${h.correct}</b>/${h.len}</span><span class="muted">${fmtDuration(h.ms)}</span><span class="muted">${IS.util.date(h.at)}</span></li>`).join('')}</ul>`
+              ? `<ul class="az-hist">${hist.map((h) => `<li><span class="az-hist-p">${presetIcon(presetOf(h.preset), 16)}${esc(presetOf(h.preset).title)}</span><span class="az-hist-s ${h.correct === h.len ? 'good' : ''}"><b>${h.correct}</b>/${h.len}</span><span class="muted">${fmtDuration(h.ms)}</span><span class="muted">${IS.util.date(h.at)}</span></li>`).join('')}</ul>`
               : '<p class="muted small az-hist-empty">Сыграй серию — здесь появятся результаты.</p>'}
           </section>
           <section class="panel az-how">
             <h3>Как играть</h3>
             <ol class="az-steps">
-              <li><b>👀</b><span><strong>Смотри</strong> — числа вспыхивают по одному в центре экрана.</span></li>
-              <li><b>🧠</b><span><strong>Считай в уме</strong> — прибавляй и вычитай, ничего не записывая.</span></li>
-              <li><b>⌨️</b><span><strong>Введи сумму</strong> и нажми <span class="kbd">Enter</span>. Разбор покажет, где сбился счёт.</span></li>
+              <li><b>${IS.icon('eye')}</b><span><strong>Смотри</strong> — числа вспыхивают по одному в центре экрана.</span></li>
+              <li><b>${IS.icon('brain')}</b><span><strong>Считай в уме</strong> — прибавляй и вычитай, ничего не записывая.</span></li>
+              <li><b>${IS.icon('keyboard')}</b><span><strong>Введи сумму</strong> и нажми <span class="kbd">Enter</span>. Разбор покажет, где сбился счёт.</span></li>
             </ol>
             <p class="muted small">Во время игры: <span class="kbd">F</span> — на весь экран, <span class="kbd">Esc</span> — выйти.</p>
           </section>
@@ -555,7 +557,7 @@
     function drawHero() {
       const p = presetOf(st.preset);
       const s = settingsOf(st);
-      $('#az-h-emoji').textContent = p.emoji;
+      $('#az-h-emoji').innerHTML = presetIcon(p, 24);
       $('#az-h-title').textContent = p.id === 'custom' ? 'Свои настройки' : p.title;
       $('#az-h-pills').innerHTML = pills(s).map((t, i) => `<span class="badge" style="--d:${i}">${esc(t)}</span>`).join('');
       $('#az-play-text').textContent =
@@ -584,7 +586,7 @@
         extra.innerHTML = `<div class="az-mode-row"><span class="label">Игроков</span><div class="chips">${Array.from({ length: PLAYERS.max - PLAYERS.min + 1 }, (_, i) => i + PLAYERS.min)
           .map((n) => `<button type="button" class="chip az-pc ${n === st.players ? 'on' : ''}" data-players="${n}">${n}</button>`)
           .join('')}</div></div>
-          <p class="muted az-mode-note">Для урока с проектором: у каждого свой пример, числа вспыхивают у всех одновременно. ⚙ — своя сложность игрока.</p>
+          <p class="muted az-mode-note">Для урока с проектором: у каждого свой пример, числа вспыхивают у всех одновременно. ${IS.icon('settings', 14)} — своя сложность игрока.</p>
           <div class="az-names" id="az-names"></div>`;
         drawNames();
       }
@@ -602,7 +604,7 @@
         return `<div class="az-name-row" style="--h:${HUES[i]};--d:${i}">
           <span class="az-ndot">${i + 1}</span>
           <input class="input az-name" data-i="${i}" maxlength="20" placeholder="Игрок ${i + 1}" value="${esc(st.names[i] || '')}" aria-label="Имя игрока ${i + 1}">
-          <button type="button" class="az-nlvl ${lvl ? 'own' : ''}" data-level="${i}" title="Сложность игрока">⚙ <span>${esc(levelText(lvl))}</span></button>
+          <button type="button" class="az-nlvl ${lvl ? 'own' : ''}" data-level="${i}" title="Сложность игрока">${IS.icon('settings', 16)}<span>${esc(levelText(lvl))}</span></button>
         </div>`;
       }).join('');
     }
@@ -766,11 +768,11 @@
     app.innerHTML = `
       <div class="game az-game">
         <div class="gtop az-gtop">
-          <button class="quit" id="az-quit" type="button" aria-label="Выйти" title="Выйти (Esc)">✕</button>
-          <span class="badge gold az-lvl-badge">${preset.emoji} ${esc(preset.id === 'custom' ? 'Свои' : preset.title)}</span>
+          <button class="quit" id="az-quit" type="button" aria-label="Выйти" title="Выйти (Esc)">${IS.icon('x')}</button>
+          <span class="badge az-lvl-badge">${presetIcon(preset)}${esc(preset.id === 'custom' ? 'Свои' : preset.title)}</span>
           ${series
             ? `<div class="bar-progress"><i id="az-prog" style="width:0%"></i></div><span class="az-count" id="az-count">1 / ${series.len}</span>`
-            : `<span class="az-spacer"></span><span class="badge az-streak" id="az-streak" title="Верных ответов подряд">🔥 подряд <b>${st.stats.streak}</b></span>`}
+            : `<span class="az-spacer"></span><span class="badge az-streak" id="az-streak" title="Верных ответов подряд">${IS.icon('flame', 14)}подряд <b>${st.stats.streak}</b></span>`}
         </div>
         <div class="az-toolbar">
           ${quickHtml(settings)}
@@ -874,7 +876,7 @@
       s.bestStreak = Math.max(s.bestStreak, s.streak);
       save(st);
       IS.progress.record('anzan', correct, { tags: [preset.id], item: chainText(ex), el: input });
-      if (correct) IS.fx.burstAt(input, { count: 30, speed: 1.1, colors: ['#8ff0e8', '#5fe0a0', '#ffffff', '#ffd98f'] });
+      if (correct) IS.fx.burstAt(input, { count: 30, speed: 1.1, colors: ['#4fc4bd', '#4cc38a', '#eef0f5', '#f2b85b'] });
       else IS.fx.shake(input);
       stage.classList.add(correct ? 'good' : 'bad');
       const streakEl = $('#az-streak b');
@@ -900,7 +902,7 @@
       const nextText = seriesDone ? 'Итог серии' : series ? `Дальше · ${series.answers.length + 1} из ${series.len}` : 'Следующий';
       show(
         `<div class="az-res ${correct ? 'good' : 'bad'}">
-          <div class="az-verdict">${correct ? '<i>✓</i> Верно!' : '<i>✗</i> Неверно'}</div>
+          <div class="az-verdict">${correct ? `<i>${IS.icon('check')}</i> Верно` : `<i>${IS.icon('x')}</i> Неверно`}</div>
           <div class="az-res-num" id="az-res-num">${correct ? 0 : ex.answer}</div>
           ${correct ? `<p class="az-given muted">${s0(ex)}</p>` : `<p class="az-given">Твой ответ: <b class="az-wrong">${esc(fmtNum(given))}</b> · правильно <b>${ex.answer}</b></p>`}
           <details class="az-break" ${correct ? '' : 'open'}>
@@ -913,7 +915,7 @@
           </details>
           <div class="actions">
             <button class="btn" id="az-next" type="button">${nextText} <span class="kbd">Enter</span></button>
-            ${series ? '' : '<button class="btn ghost" id="az-again" type="button">↻ Повторить этот же</button>'}
+            ${series ? '' : `<button class="btn ghost" id="az-again" type="button">${IS.icon('rotate-ccw', 16)}Повторить этот же</button>`}
           </div>
         </div>`,
         'result',
@@ -945,12 +947,12 @@
       st.stats.history = [{ at: Date.now(), preset: preset.id, len: total, correct, ms: Math.round(totalMs) }, ...st.stats.history].slice(0, 8);
       save(st);
       IS.progress.remember('anzan', `${preset.title} · серия ${total} · ${correct} верно`);
-      const title = pct === 100 ? 'Без единой ошибки!' : pct >= 70 ? 'Отличная серия!' : pct >= 40 ? 'Хорошо, есть куда расти' : 'Попробуй уровень полегче';
+      const title = pct === 100 ? 'Без единой ошибки' : pct >= 70 ? 'Отличная серия' : pct >= 40 ? 'Хорошо, есть куда расти' : 'Попробуй уровень полегче';
       app.innerHTML = `
         <div class="game az-game az-summary">
-          <div class="gtop"><button class="quit" id="az-quit" type="button" aria-label="Выйти">✕</button><span class="az-spacer"></span><span class="badge gold">${preset.emoji} ${esc(preset.title)} · серия ${total}</span></div>
+          <div class="gtop"><button class="quit" id="az-quit" type="button" aria-label="Выйти">${IS.icon('x')}</button><span class="az-spacer"></span><span class="badge">${presetIcon(preset)}${esc(preset.title)} · серия ${total}</span></div>
           <section class="panel glow result az-sum-card">
-            <div class="result-stars">${[0, 1, 2].map((i) => `<span class="${i < stars ? '' : 'off'}">★</span>`).join('')}</div>
+            <div class="result-stars">${[0, 1, 2].map((i) => `<span class="${i < stars ? '' : 'off'}">${IS.star(40)}</span>`).join('')}</div>
             <p class="az-sum-title">${title}</p>
             <div class="big"><span id="az-sum-c">0</span><small>/${total}</small></div>
             <p class="muted">верных ответов</p>
@@ -963,7 +965,7 @@
               ${series.answers
                 .map(
                   (a, i) => `<li class="${a.correct ? 'good' : 'bad'}">
-                    <i class="az-mark">${a.correct ? '✓' : '✗'}</i>
+                    <i class="az-mark">${IS.icon(a.correct ? 'check' : 'x', 14)}</i>
                     <span class="az-sum-line"><em>${i + 1}.</em> ${esc(exampleLine(a.ex))}</span>
                     <span class="az-sum-given">${a.correct ? '' : `ответ ${esc(fmtNum(a.given))}`}</span>
                     <span class="az-sum-time">${fmtDuration(a.ms)}</span>
@@ -1032,8 +1034,8 @@
     app.innerHTML = `
       <div class="az-class">
         <div class="az-cbar">
-          <button class="quit" id="az-quit" type="button" aria-label="Выйти" title="Выйти (Esc)">✕</button>
-          <div class="az-ctitle"><b>Режим класса</b><span class="badge gold" id="az-round">Раунд 0</span><span class="badge">${preset.emoji} ${esc(preset.id === 'custom' ? 'Свои' : preset.title)}</span></div>
+          <button class="quit" id="az-quit" type="button" aria-label="Выйти" title="Выйти (Esc)">${IS.icon('x')}</button>
+          <div class="az-ctitle"><b>Режим класса</b><span class="badge" id="az-round">Раунд 0</span><span class="badge">${presetIcon(preset)}${esc(preset.id === 'custom' ? 'Свои' : preset.title)}</span></div>
           <span class="az-spacer"></span>
           ${quickHtml(settings)}
           ${fsButton()}
@@ -1082,7 +1084,7 @@
       tiles.forEach((tile, i) => {
         const lvl = levels[i];
         const b = tile.querySelector('.az-tlvl');
-        b.innerHTML = lvl ? `⚙ ${esc(modeOf(lvl.mode).sign)}${lvl.digits}` : '⚙';
+        b.innerHTML = lvl ? `${IS.icon('settings', 14)}${esc(modeOf(lvl.mode).sign)}${lvl.digits}` : IS.icon('settings', 14);
         b.title = lvl ? `Своя сложность: ${levelText(lvl)}` : 'Сложность как у всех';
         b.classList.toggle('own', !!lvl);
         b.disabled = !between;
@@ -1104,9 +1106,9 @@
           li.innerHTML = `<span class="az-place"></span><span class="az-ndot">${p.i + 1}</span><b class="az-rname">${esc(p.name)}</b><span class="az-rbar"><i></i></span><span class="az-rpts"></span>`;
         }
         const place = pl[p.i];
-        li.querySelector('.az-place').textContent = p.points ? (place === 1 ? '🥇' : place === 2 ? '🥈' : place === 3 ? '🥉' : place) : '–';
+        li.querySelector('.az-place').textContent = p.points ? place : '–';
         li.querySelector('.az-rbar i').style.width = `${(p.points / max) * 100}%`;
-        li.querySelector('.az-rpts').innerHTML = `<b>${p.points}</b> <small>${p.streak > 1 ? `🔥${p.streak}` : ''}</small>`;
+        li.querySelector('.az-rpts').innerHTML = `<b>${p.points}</b> <small>${p.streak > 1 ? `${IS.icon('flame', 12)}${p.streak}` : ''}</small>`;
         li.classList.toggle('lead', p.points > 0 && place === 1);
         rows.appendChild(li);
       });
@@ -1203,7 +1205,7 @@
     function askAnswers() {
       showAll(
         (i) => `<input class="az-tinput" inputmode="${touch ? 'none' : 'numeric'}" enterkeyhint="done" autocomplete="off" placeholder="Ответ" aria-label="Ответ: ${esc(players[i].name)}">
-          <span class="az-tok" aria-hidden="true">✓ принято</span>`,
+          <span class="az-tok" aria-hidden="true">${IS.icon('check', 14)}принято</span>`,
         'answer',
       );
       inputs().forEach((input, i) => {
@@ -1238,7 +1240,7 @@
         tiles[i].classList.add(v.correct ? 'good' : 'bad');
         s.className = 'az-tscreen is-result';
         s.innerHTML = `
-          <p class="az-tverdict">${v.correct ? '✓ Верно' : v.given === null ? 'Нет ответа' : `✗ Ответ ${esc(fmtNum(v.given))}`}</p>
+          <p class="az-tverdict">${v.correct ? `${IS.icon('check', 16)}Верно` : v.given === null ? 'Нет ответа' : `${IS.icon('x', 16)}Ответ ${esc(fmtNum(v.given))}`}</p>
           <p class="az-tanswer">${ex.answer}</p>
           <p class="az-texample">${esc(exampleLine(ex))}</p>
           ${v.correct ? '<span class="az-plus10">+10</span>' : ''}`;
@@ -1263,13 +1265,13 @@
       const podium = [sorted[1], sorted[0], sorted[2]].filter(Boolean);
       app.innerHTML = `
         <div class="wrap az-final">
-          <div class="gtop"><button class="quit" id="az-quit" type="button" aria-label="Выйти">✕</button><span class="az-spacer"></span><span class="badge gold">Режим класса · ${round} ${plural(round, ['раунд', 'раунда', 'раундов'])}</span></div>
+          <div class="gtop"><button class="quit" id="az-quit" type="button" aria-label="Выйти">${IS.icon('x')}</button><span class="az-spacer"></span><span class="badge">Режим класса · ${round} ${plural(round, ['раунд', 'раунда', 'раундов'])}</span></div>
           <section class="panel glow result az-final-card">
             <p class="label">Итог игры</p>
             ${winners.length
-              ? `<div class="az-crown">👑</div><h1 class="az-winner"><span class="gold-text">${winners.map((w) => esc(w.name)).join(', ')}</span></h1>
+              ? `<div class="az-crown">${IS.icon('crown', 48)}</div><h1 class="az-winner"><span class="gold-text">${winners.map((w) => esc(w.name)).join(', ')}</span></h1>
                  <p class="lead">${winners.length > 1 ? 'Делят первое место' : 'Победитель'} · ${winners[0].points} очков</p>`
-              : '<div class="az-crown">🤝</div><h1 class="az-winner">Ничья</h1><p class="lead">Никто не набрал очков — попробуйте уровень полегче.</p>'}
+              : `<div class="az-crown">${IS.icon('handshake', 48)}</div><h1 class="az-winner">Ничья</h1><p class="lead">Никто не набрал очков — попробуйте уровень полегче</p>`}
             <div class="az-podium">
               ${podium
                 .map((p) => {
@@ -1285,7 +1287,7 @@
             <ol class="list az-final-list stagger">
               ${sorted
                 .map(
-                  (p) => `<li style="--h:${HUES[p.i]}"><span class="az-place">${p.points ? pl[p.i] : '–'}</span><b class="az-rname">${esc(p.name)}</b><span class="muted">${p.correct} из ${round} верно${p.best > 1 ? ` · 🔥 ${p.best} подряд` : ''}</span><span class="az-rpts"><b>${p.points}</b> очк.</span></li>`,
+                  (p) => `<li style="--h:${HUES[p.i]}"><span class="az-place">${p.points ? pl[p.i] : '–'}</span><b class="az-rname">${esc(p.name)}</b><span class="muted">${p.correct} из ${round} верно${p.best > 1 ? ` · ${IS.icon('flame', 14)}${p.best} подряд` : ''}</span><span class="az-rpts"><b>${p.points}</b> очк.</span></li>`,
                 )
                 .join('')}
             </ol>

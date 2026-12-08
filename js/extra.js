@@ -23,14 +23,14 @@
     const q = (p, c) => `#/rating?p=${p}&c=${c}`;
     const podium = [top[1], top[0], top[2]]
       .map((r, i) => (r ? `<div class="pod pod-${[2, 1, 3][i]} ${r.u.id === me.id ? 'is-me' : ''}" style="animation-delay:${[0.15, 0, 0.3][i]}s">
-          <span class="pod-medal">${['🥈', '🥇', '🥉'][i]}</span>${IS.ui.avatar(r.u, [64, 84, 58][i])}
-          <b>${esc(r.u.name)}</b><span class="muted small">${r.rank.icon} ${esc(r.rank.title)}</span>
-          <div class="pod-bar"><span>★ ${r.v}</span></div></div>` : '<div class="pod empty-pod"></div>'))
+          <span class="pod-medal">${[2, 1, 3][i]}</span>${IS.ui.avatar(r.u, [56, 72, 56][i])}
+          <b>${esc(r.u.name)}</b><span class="muted small">${r.rank.icon}${esc(r.rank.title)}</span>
+          <div class="pod-bar"><span>${IS.star(14)}${r.v}</span></div></div>` : '<div class="pod empty-pod"></div>'))
       .join('');
     app.innerHTML = `
       <section class="wrap rating stagger">
         <div class="hub-head">
-          <div><span class="eyebrow">Звёздный рейтинг</span><h1>Рейтинг</h1><p class="lead">Кто зажёг больше всех звёзд. ${me.role === 'student' && myPlace ? `Ты на <b class="gold-text">${myPlace} месте</b>.` : ''}</p></div>
+          <div><h1>Рейтинг</h1><p class="lead">Звёзды учеников за ${period === 'today' ? 'сегодня' : period === 'week' ? 'эту неделю' : 'всё время'}${me.role === 'student' && myPlace ? `. Ты на <b class="gold-text">${myPlace} месте</b>` : ''}</p></div>
           <div class="row">
             <div class="tabs">
               <a href="${q('today', scope)}" class="${period === 'today' ? 'on' : ''}">Сегодня</a>
@@ -43,14 +43,14 @@
         ${rows.length
           ? `<div class="podium">${podium}</div>
              <div class="panel"><ol class="leader big">${rows
-               .map((r, i) => `<li class="${r.u.id === me.id ? 'is-me' : ''}" style="animation-delay:${Math.min(i, 12) * 40}ms"><span class="place">${i < 3 ? ['🥇', '🥈', '🥉'][i] : i + 1}</span>${IS.ui.avatar(r.u, 38)}
-                 <b>${esc(r.u.name)}${r.u.id === me.id ? ' (ты)' : ''}<small class="muted">${r.rank.icon} ${esc(r.rank.title)} · ${esc(r.u.classIds.map((id) => IS.classes.get(id)?.name).filter(Boolean).join(', ') || 'без класса')}</small></b>
-                 <span class="muted small hide-m">🔥 ${r.s.streak}</span><span class="lv">★ ${r.v}</span></li>`)
+               .map((r, i) => `<li class="${r.u.id === me.id ? 'is-me' : ''}" style="animation-delay:${Math.min(i, 12) * 40}ms"><span class="place p${i + 1}">${i + 1}</span>${IS.ui.avatar(r.u, 36)}
+                 <b>${esc(r.u.name)}${r.u.id === me.id ? ' <span class="muted">· ты</span>' : ''}<small class="muted">${r.rank.icon}${esc(r.rank.title)} · ${esc(r.u.classIds.map((id) => IS.classes.get(id)?.name).filter(Boolean).join(', ') || 'без класса')}</small></b>
+                 <span class="muted small hide-m streak">${IS.icon('flame', 14)}${r.s.streak}</span><span class="lv">${IS.star(13)}${r.v}</span></li>`)
                .join('')}</ol></div>`
           : me.role === 'guest'
-            ? '<div class="panel empty"><b>🏆</b><h2>Рейтинг видят ученики и учителя</h2><p>Войди или зарегистрируйся, чтобы увидеть, кто зажёг больше всех звёзд.</p><a class="btn" href="#/login?next=rating">Войти</a></div>'
-            : '<div class="panel empty"><b>🏆</b><h2>Пока никого</h2><p>Как только ученики зарегистрируются и позанимаются, здесь появится рейтинг.</p></div>'}
-        <p class="muted small center">Рейтинг считается по всем ученикам школы. Неделя начинается в понедельник.</p>
+            ? `<div class="panel empty"><b>${IS.icon('trophy')}</b><h2>Рейтинг видят ученики и учителя</h2><p>Войди, чтобы увидеть звёзды класса и школы</p><a class="btn" href="#/login?next=rating">Войти</a></div>`
+            : `<div class="panel empty"><b>${IS.icon('trophy')}</b><h2>Пока никого</h2><p>Рейтинг появится, когда ученики зарегистрируются и позанимаются</p></div>`}
+        <p class="muted small center">Считаются все ученики школы, неделя начинается в понедельник</p>
       </section>`;
   }, { tab: 'rating' });
 
@@ -71,9 +71,9 @@
       ['Где задания учителя?', 'На главной сверху и в «Кабинет → Задания». Прогресс задания считается сам, когда ты тренируешься в нужном тренажёре.'],
     ]],
     ['Учителю', [
-      ['Как создать класс?', 'Зарегистрируйтесь как учитель → «Кабинет» → «+ Новый класс». Сайт выдаст код — дайте его ученикам. Код всегда виден на странице класса, нажатие копирует его.'],
-      ['Как дать задание?', '«Кабинет» → «Задания» → «+ Новое задание»: класс, тренажёр, что именно (уровень или таблица), сколько верных ответов и срок. Ученики увидят задание у себя.'],
-      ['Как провести контрольную?', '«Кабинет» → «Контрольные» → «+ Новая контрольная»: таблицы, число вопросов и секунд на ответ. Ученики проходят её в своём кабинете, вы получаете отчёт с картой ошибок и выгрузкой в Excel.'],
+      ['Как создать класс?', 'Зарегистрируйтесь как учитель → «Кабинет» → «Новый класс». Сайт выдаст код — дайте его ученикам. Код всегда виден на странице класса, нажатие копирует его.'],
+      ['Как дать задание?', '«Кабинет» → «Задания» → «Новое задание»: класс, тренажёр, что именно (уровень или таблица), сколько верных ответов и срок. Ученики увидят задание у себя.'],
+      ['Как провести контрольную?', '«Кабинет» → «Контрольные» → «Новая контрольная»: таблицы, число вопросов и секунд на ответ. Ученики проходят её в своём кабинете, вы получаете отчёт с картой ошибок и выгрузкой в Excel.'],
       ['Кто такой завуч?', 'Роль для завуча: видит все классы школы, а не только свои.'],
     ]],
     ['Сайт', [
@@ -87,14 +87,13 @@
     const q = (IS.query().get('q') || '').toLowerCase();
     app.innerHTML = `
       <section class="wrap narrow help stagger">
-        <span class="eyebrow">Помощь</span>
-        <h1>Частые вопросы</h1>
-        <p class="lead">Как зарегистрироваться, где взять код класса, как дать задание и что делать, если сайт тормозит.</p>
-        <input class="input help-search" id="hq" placeholder="Поиск по вопросам…" value="${esc(q)}">
+        <h1>Помощь</h1>
+        <p class="lead">Регистрация, код класса, задания учителя и что делать, если сайт тормозит</p>
+        <input class="input help-search" id="hq" placeholder="Поиск" value="${esc(q)}">
         ${FAQ.map(([group, items]) => `<div class="help-group"><h2>${esc(group)}</h2>${items
           .map(([qq, a]) => `<details class="faq" data-text="${esc((qq + ' ' + a).toLowerCase())}"><summary>${esc(qq)}</summary><p>${esc(a)}</p></details>`)
           .join('')}</div>`).join('')}
-        <div class="panel help-cta"><b>Не нашёл ответ?</b><span class="muted">Спроси учителя — он видит твой прогресс и поможет.</span></div>
+        <div class="panel help-cta"><b>Не нашёл ответ?</b><span class="muted">Спроси учителя — он видит твой прогресс и поможет</span></div>
       </section>`;
     const input = app.querySelector('#hq');
     const filter = () => {

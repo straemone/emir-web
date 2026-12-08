@@ -19,7 +19,7 @@
   const DPR = Math.min(window.devicePixelRatio || 1, 2);
 
   const GOLD = ['#ffd98f', '#f2b85b', '#fff3d1', '#ffffff'];
-  const MIX = ['#ffd98f', '#f2b85b', '#fff3d1', '#c9b7ff', '#8ff0e8', '#ffffff'];
+  const MIX = ['#f6cd86', '#f2b85b', '#fff3d1', '#a493ee', '#63c6bd', '#ffffff'];
 
   // =====================================================================
   // Небо
@@ -282,7 +282,7 @@
     if (reduce) return target.classList.add('bump');
     const star = document.createElement('div');
     star.className = 'fly-star';
-    star.textContent = '★';
+    star.innerHTML = IS.star ? IS.star(24) : '★';
     document.body.appendChild(star);
     const x1 = to.left + 22, y1 = to.top + to.height / 2;
     const midX = (x0 + x1) / 2 + (Math.random() - 0.5) * 160, midY = Math.min(y0, y1) - 120;
@@ -411,7 +411,7 @@
     IS.on?.('goal', () => {
       setTimeout(() => {
         confetti();
-        IS.ui?.toast('Цель дня выполнена! 🌟', 'good');
+        IS.ui?.toast('Цель дня выполнена', 'good');
       }, 700);
     });
     requestAnimationFrame(loop);

@@ -367,6 +367,8 @@
   // Страница тренажёра
   // =====================================================================
   const trainer = () => IS.trainer('table');
+  const ARROW = () => IS.icon('arrow-right', 16);
+  const BACK = (href, text) => `<a class="back" href="${href}">${IS.icon('arrow-left', 16)}${text}</a>`;
   const examples = (keys, n = 2) => keys.slice(0, n).map((k) => k.replace('x', ' × ')).join(', ');
 
   function home(app) {
@@ -393,7 +395,7 @@
 
     app.innerHTML = `
       <div class="wrap mt-page">
-        <a class="back" href="#/">← Все тренажёры</a>
+        ${BACK('#/', 'Все тренажёры')}
         <div class="trainer-head">
           ${IS.ui.planet(trainer(), { size: 'md' })}
           <div>
@@ -404,10 +406,10 @@
 
         <div class="mt-home">
           <div class="mt-col mt-col-side">
-          <section class="panel glow mt-daily">
+          <section class="panel mt-daily">
             <div class="mt-daily-head">
-              <span class="badge gold">✦ Тренировка дня</span>
-              <span class="muted small">≈ 3 минуты</span>
+              <span class="badge">Тренировка дня</span>
+              <span class="mt-meta">≈ 3 мин</span>
             </div>
             <h2>${newbie ? 'Зажги первые звёзды' : `${set.length} ${plural(set.length, ['вопрос', 'вопроса', 'вопросов'])} на сегодня`}</h2>
             <ul class="mt-mix">
@@ -415,31 +417,31 @@
               <li><b>${weak.length}</b><span>${plural(weak.length, ['слабый', 'слабых', 'слабых'])}<small>${weak.length ? esc(examples(weak)) : 'нет'}</small></span></li>
               <li><b>${freshK.length}</b><span>${plural(freshK.length, ['новый', 'новых', 'новых'])}<small>${freshK.length ? esc(examples(freshK)) : 'все изучены'}</small></span></li>
             </ul>
-            <a class="btn big block mt-go" href="#/table/daily">Начать тренировку <span class="mt-arrow">→</span></a>
+            <a class="btn big block mt-go" href="#/table/daily">Начать тренировку <span class="mt-arrow">${ARROW()}</span></a>
             <p class="muted small mt-daily-note">Мягкий таймер не обрывает вопрос — он только решает, насколько ярко загорится звезда.</p>
           </section>
 
           <div class="mt-modes">
             <a class="panel hover mt-mode" href="#/table/study" data-spark>
-              <span class="mt-mode-ico">📖</span>
+              <span class="mt-mode-ico">${IS.icon('book-open', 20)}</span>
               <b>Изучение</b>
               <span class="muted small">Одна таблица: правило, закономерности и вопросы без таймера.</span>
-              <span class="mt-mode-go">Выбрать таблицу →</span>
+              <span class="mt-mode-go">Выбрать таблицу ${IS.icon('arrow-right', 14)}</span>
             </a>
             <a class="panel hover mt-mode" href="#/table/check" data-spark>
-              <span class="mt-mode-ico">⏱</span>
+              <span class="mt-mode-ico">${IS.icon('timer', 20)}</span>
               <b>Проверка</b>
               <span class="muted small">${CHECK_COUNT} вопросов по ${CHECK_SECONDS} секунд, без подсказок.</span>
-              <span class="mt-mode-go">${best ? `Рекорд: ${best.score} / ${best.total}` : 'Проверить себя →'}</span>
+              <span class="mt-mode-go">${best ? `Рекорд <span class="mt-num">${best.score} / ${best.total}</span>` : `Проверить себя ${IS.icon('arrow-right', 14)}`}</span>
             </a>
           </div>
 
           ${tests.length ? `<div class="mt-tests">${tests
             .map(
               (t) => `<a class="panel hover mt-testcard" href="#/table/test/${esc(t.id)}">
-                <span class="mt-mode-ico">📝</span>
-                <span><b>${esc(t.title || 'Контрольная')}</b><span class="muted small">От учителя · ${t.count} ${plural(t.count, ['вопрос', 'вопроса', 'вопросов'])} · ${t.seconds} с на ответ</span></span>
-                <span class="mt-mode-go">${t.result ? 'Пересдать →' : 'Начать →'}</span>
+                <span class="mt-mode-ico">${IS.icon('file-pen-line', 20)}</span>
+                <span><b>${esc(t.title || 'Контрольная')}</b><span class="muted small">От учителя · <span class="mt-num">${t.count}</span> ${plural(t.count, ['вопрос', 'вопроса', 'вопросов'])} · <span class="mt-num">${t.seconds} с</span> на ответ</span></span>
+                <span class="mt-mode-go">${t.result ? 'Пересдать' : 'Начать'} ${IS.icon('arrow-right', 14)}</span>
               </a>`,
             )
             .join('')}</div>` : ''}
@@ -449,7 +451,7 @@
           <section class="panel mt-mapcard">
             <div class="mt-map-head">
               <div><h2>Звёздная карта</h2><p class="muted small">Наведи или нажми на звезду, чтобы узнать подробности</p></div>
-              <div class="mt-lit"><b id="mt-lit">0</b><span>из ${total}<small>горят</small></span></div>
+              <div class="mt-lit"><b id="mt-lit">0</b><span>из <span class="mt-num">${total}</span><small>горят</small></span></div>
             </div>
             <div class="mt-mapwrap ${lit ? '' : 'is-dark'}">
               <div class="mt-area" aria-hidden="true"></div>
@@ -461,11 +463,11 @@
           </section>
 
           <section class="panel mt-lock ${unlocked ? 'open' : ''}">
-            <div class="mt-lock-ico">${unlocked ? '12' : '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M6 11h12v10H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3"/></svg>'}</div>
+            <div class="mt-lock-ico">${unlocked ? '12' : IS.icon('lock', 22)}</div>
             <div class="mt-lock-body">
               <b>Уровень «11 и 12» ${unlocked ? '<span class="badge good">открыт</span>' : ''}</b>
               <p class="muted small">${unlocked ? 'На карте появились таблицы на 11 и 12 — тренировка дня уже включает их.' : `+44 факта для старших. Откроется, когда ${UNLOCK_CELLS} клеток из 100 будут гореть «бегло».`}</p>
-              ${unlocked ? '' : `<div class="bar"><i data-width="${Math.min(100, (litBase / UNLOCK_CELLS) * 100)}%"></i></div><span class="muted small mt-lock-n">${litBase} / ${UNLOCK_CELLS}</span>`}
+              ${unlocked ? '' : `<div class="bar"><i data-width="${Math.min(100, (litBase / UNLOCK_CELLS) * 100)}%"></i></div><span class="mt-meta mt-lock-n">${litBase} / ${UNLOCK_CELLS}</span>`}
             </div>
           </section>
           </div>
@@ -503,12 +505,12 @@
     app.innerHTML = `
       <div class="game mt-game mt-${o.kind}">
         <div class="gtop">
-          <a class="quit" href="#/${o.quit}" aria-label="Выйти">✕</a>
+          <a class="quit" href="#/${o.quit}" aria-label="Выйти">${IS.icon('x', 18)}</a>
           <div class="bar-progress"><i id="mt-prog" style="width:0%"></i></div>
           <span id="mt-count">1 / ${total}</span>
         </div>
         <div class="mt-trail" aria-hidden="true">${marks.map(() => '<i></i>').join('')}</div>
-        <div class="mt-label"><span class="badge ${o.kind === 'check' || o.kind === 'test' ? '' : 'gold'}">${esc(o.label)}</span><span id="mt-retry"></span></div>
+        <div class="mt-label"><span class="badge">${esc(o.label)}</span><span id="mt-retry"></span></div>
         <div class="mt-stage">
           <div class="mt-promptbox" id="mt-pbox"></div>
           <div class="mt-timerbox" id="mt-tbox"></div>
@@ -558,7 +560,7 @@
       phase = 'ask';
       clearQ();
       $('#mt-pbox').innerHTML = `<div class="prompt mt-prompt"><span>${q.a}</span><span class="mt-op">×</span><span>${q.b}</span><span class="mt-op">=</span><span class="mt-q">?</span></div>`;
-      $('#mt-retry').innerHTML = q.retry ? '<span class="badge mt-retrybadge">↺ Повтор после подсказки</span>' : '';
+      $('#mt-retry').innerHTML = q.retry ? `<span class="badge mt-retrybadge">${IS.icon('rotate-ccw', 14)}Повтор после подсказки</span>` : '';
       input.value = '';
       input.readOnly = false;
       input.classList.remove('good', 'bad');
@@ -568,10 +570,10 @@
 
       const tbox = $('#mt-tbox');
       if (o.timer === 'soft') {
-        tbox.innerHTML = `<div class="mt-timer soft"><i></i><span class="mt-tick" style="left:50%"></span></div><span class="mt-zone z0">⚡ молния</span>`;
+        tbox.innerHTML = `<div class="mt-timer soft"><i></i><span class="mt-tick" style="left:50%"></span></div><span class="mt-zone z0">молния</span>`;
         const zone = tbox.querySelector('.mt-zone');
-        qTimers.push(IS.ui.later(() => ((zone.className = 'mt-zone z1'), (zone.textContent = '✦ бегло')), MASTERED_MS));
-        qTimers.push(IS.ui.later(() => ((zone.className = 'mt-zone z2'), (zone.textContent = '· не спеши, думай')), FLUENT_MS));
+        qTimers.push(IS.ui.later(() => ((zone.className = 'mt-zone z1'), (zone.textContent = 'бегло')), MASTERED_MS));
+        qTimers.push(IS.ui.later(() => ((zone.className = 'mt-zone z2'), (zone.textContent = 'не спеши, думай')), FLUENT_MS));
       } else if (o.timer === 'hard') {
         tbox.innerHTML = `<div class="mt-timer hard" style="--t:${seconds}s"><i></i></div><span class="mt-zone mt-secs" id="mt-secs">${seconds} с</span>`;
         const secs = tbox.querySelector('#mt-secs');
@@ -595,11 +597,11 @@
       if (!ans.correct) return '';
       const timed = o.timer !== 'none';
       const t = IS.util.seconds(ans.ms);
-      let word = 'Верно!';
+      let word = 'Верно';
       let cls = 'good';
-      if (timed && ans.ms <= MASTERED_MS) (word = 'Молния! ⚡'), (cls = 'good mt-zap');
-      else if (timed && ans.ms <= FLUENT_MS) (word = 'Бегло! ✦'), (cls = 'good mt-fluent');
-      const extra = up && up.to > up.from && up.to >= LEVEL.FLUENT ? `<span class="mt-up">звезда ${q.a} × ${q.b} → «${LEVEL_WORDS[up.to]}»</span>` : '';
+      if (timed && ans.ms <= MASTERED_MS) (word = 'Молния'), (cls = 'good mt-zap');
+      else if (timed && ans.ms <= FLUENT_MS) (word = 'Бегло'), (cls = 'good mt-fluent');
+      const extra = up && up.to > up.from && up.to >= LEVEL.FLUENT ? `<span class="mt-up">${IS.star(14)}${q.a} × ${q.b} теперь «${LEVEL_WORDS[up.to]}»</span>` : '';
       return `<span class="${cls} mt-pop">${word}</span><small class="mt-time">${timed ? t : ''}</small>${extra}`;
     }
 
@@ -632,8 +634,8 @@
         if (fast) IS.fx.burstAt(qEl || input, { count: ms <= MASTERED_MS ? 30 : 18, speed: ms <= MASTERED_MS ? 1.2 : 0.8 });
         if (up) levelUpStar(up);
         if (up && up.to === LEVEL.MASTERED && up.from < LEVEL.MASTERED) {
-          IS.fx.burstAt(input, { count: 44, speed: 1.6, ring: 90, colors: ['#fff3d1', '#ffd98f', '#c9b7ff', '#ffffff'] });
-          IS.ui.toast(`✦ ${q.a} × ${q.b} = ${q.a * q.b} — освоено!`, 'good');
+          IS.fx.burstAt(input, { count: 44, speed: 1.6, ring: 90, colors: ['#fff3d1', '#ffd98f', '#f2b85b', '#ffffff'] });
+          IS.ui.toast(`${q.a} × ${q.b} = ${q.a * q.b} — освоено`, 'good');
         }
         qTimers.push(IS.ui.later(next, fast ? 700 : 850));
         return;
@@ -656,7 +658,7 @@
       if (!s || up.to === up.from) return;
       s.className = `mt-star s${up.to} mt-nowstar ${up.to > up.from ? 'lvl-up' : 'lvl-down'}`;
       const word = app.querySelector('.mt-nowtext b')?.nextSibling;
-      if (word) word.textContent = ` — «${LEVEL_WORDS[up.to]}». ${up.to > up.from ? 'Звезда стала ярче!' : 'Ничего, вспомним.'}`;
+      if (word) word.textContent = ` — «${LEVEL_WORDS[up.to]}». ${up.to > up.from ? 'Звезда стала ярче' : 'Ничего, вспомним'}`;
       if (up.to > up.from) IS.fx.burstAt(s, { count: 14, speed: 0.6, ring: 20 });
     }
 
@@ -678,7 +680,7 @@
             </div>
           </div>
           <div class="mt-hint-foot">
-            <span class="muted small">${q.retry ? 'Запомни приём — он пригодится.' : '↺ Этот пример вернётся через 2 вопроса'}</span>
+            <span class="muted small mt-hint-note">${q.retry ? 'Запомни приём — он пригодится' : `${IS.icon('rotate-ccw', 14)}Этот пример вернётся через 2 вопроса`}</span>
             <button class="btn sm" type="button" id="mt-gotit">Понятно <span class="kbd">Enter</span></button>
           </div>
         </div>`;
@@ -738,7 +740,7 @@
   function countdown(app, label, done) {
     app.innerHTML = `<div class="game mt-countdown"><p class="muted">${esc(label)}</p><div class="mt-cd" id="mt-cd"></div></div>`;
     const box = app.querySelector('#mt-cd');
-    const steps = ['3', '2', '1', 'Старт!'];
+    const steps = ['3', '2', '1', 'Старт'];
     steps.forEach((s, i) =>
       IS.ui.later(() => {
         box.innerHTML = `<b class="${i === 3 ? 'go' : ''}">${s}</b>`;
@@ -753,7 +755,7 @@
   // =====================================================================
   const snapshot = (state) => Object.fromEntries(Object.entries(state.facts).map(([k, v]) => [k, v.level]));
   const starsFor = (pct) => (pct >= 0.95 ? 3 : pct >= 0.8 ? 2 : pct >= 0.5 ? 1 : 0);
-  const starsHTML = (n) => `<div class="result-stars">${[0, 1, 2].map((i) => `<span class="${i < n ? '' : 'off'}">★</span>`).join('')}</div>`;
+  const starsHTML = (n) => `<div class="result-stars">${[0, 1, 2].map((i) => `<span class="${i < n ? '' : 'off'}">${IS.star(40)}</span>`).join('')}</div>`;
   const duration = (ms) => {
     const m = Math.floor(ms / 60000), s = Math.round((ms % 60000) / 1000);
     return m ? `${m} мин ${s} с` : `${s} с`;
@@ -787,7 +789,7 @@
     const mistakes = first.filter((a) => !a.correct);
     const head = ups.length
       ? `Зажглось ${ups.length} ${plural(ups.length, ['звезда', 'звезды', 'звёзд'])}`
-      : right === n ? 'Без единой ошибки!' : pct >= 0.7 ? 'Хорошая работа' : 'Тренировка засчитана';
+      : right === n ? 'Без единой ошибки' : pct >= 0.7 ? 'Хорошая работа' : 'Тренировка засчитана';
 
     app.innerHTML = `
       <div class="wrap mt-result">
@@ -812,18 +814,18 @@
               .slice(0, 6)
               .map((u) => {
                 const [a, b] = parseKey(u.key);
-                return `<li>${starIcon(u.to)}<span class="mt-fact">${a} × ${b} = ${a * b}</span><span class="muted">${LEVEL_WORDS[u.from]}</span><span class="mt-arr">→</span><b class="mt-l${u.to}">${LEVEL_WORDS[u.to]}</b></li>`;
+                return `<li>${starIcon(u.to)}<span class="mt-fact">${a} × ${b} = ${a * b}</span><span class="muted">${LEVEL_WORDS[u.from]}</span><span class="mt-arr">${IS.icon('arrow-right', 14)}</span><b class="mt-l${u.to}">${LEVEL_WORDS[u.to]}</b></li>`;
               })
               .join('')}</ul>${ups.length > 6 ? `<p class="muted small">и ещё ${ups.length - 6} — смотри на карте</p>` : ''}` : ''}
             ${mistakes.length ? `<h3>${kind === 'check' ? 'Ошибки и пропуски' : 'Ещё повторить'}</h3><div class="mt-miss">${mistakes
               .slice(0, 12)
               .map((a) => `<span>${a.a} × ${a.b} = <b>${a.a * a.b}</b>${a.given !== null ? `<s>${esc(a.given)}</s>` : '<em>—</em>'}</span>`)
               .join('')}</div><p class="muted small">Эти примеры придут в тренировке дня.</p>` : ''}
-            ${!ups.length && !mistakes.length ? '<h3>Идеально</h3><p class="muted">Все ответы верные. Звёзды горят ровно — так держать!</p>' : ''}
+            ${!ups.length && !mistakes.length ? '<h3>Идеально</h3><p class="muted">Все ответы верные. Звёзды горят ровно.</p>' : ''}
           </section>
         </div>
         <div class="actions">
-          <button class="btn big" id="mt-again">Ещё <span class="mt-arrow">→</span></button>
+          <button class="btn big" id="mt-again">Ещё раз <span class="mt-arrow">${ARROW()}</span></button>
           <a class="btn ghost big" href="#/table">К карте</a>
         </div>
       </div>`;
@@ -845,7 +847,7 @@
     IS.progress.remember('table', 'Тренировка дня');
     runSession(app, {
       kind: 'daily',
-      label: '✦ Тренировка дня',
+      label: 'Тренировка дня',
       questions: set.map(toQuestion),
       timer: 'soft',
       hints: true,
@@ -883,7 +885,7 @@
 
     app.innerHTML = `
       <div class="wrap mt-page">
-        <a class="back" href="#/table">← Звёздная таблица</a>
+        ${BACK('#/table', 'Звёздная таблица')}
         <h1>Изучение</h1>
         <p class="lead">Выбери таблицу. Сначала разберись, как она устроена, потом отвечай сам. Таймера нет.</p>
         <div class="chips mt-tchips" role="tablist">${tables.map(chip).join('')}</div>
@@ -901,14 +903,14 @@
       }).join('');
       box.innerHTML = `
         <div class="mt-study-grid">
-          <section class="panel glow mt-rule">
-            <span class="badge gold">Приём · ${esc(rule.title)}</span>
+          <section class="panel mt-rule">
+            <span class="badge">Приём · ${esc(rule.title)}</span>
             <h2 class="mt-bigformula">${esc(rule.formula)}</h2>
             <p class="mt-rule-text">${esc(rule.text)}</p>
             <p class="muted small">Например: ${esc(rule.example)}</p>
             ${dotsHTML(hintFor(table, 7).array, true)}
             ${PATTERNS[table] ? `<div class="mt-pattern"><b>Заметь закономерность</b><p>${esc(PATTERNS[table])}</p></div>` : ''}
-            <div class="start"><button class="btn big" id="mt-try">Попробовать самому <span class="mt-arrow">→</span></button><span class="hint small">10 вопросов · с подсказками</span></div>
+            <div class="start"><button class="btn big" id="mt-try">Попробовать самому <span class="mt-arrow">${ARROW()}</span></button><span class="hint small">10 вопросов · с подсказками</span></div>
           </section>
           <section class="panel mt-factlist">
             <div class="panel-title"><h3>Все примеры × ${table}</h3></div>
@@ -943,7 +945,7 @@
     window.scrollTo(0, 0);
     runSession(app, {
       kind: 'study',
-      label: `📖 Изучение · × ${table}`,
+      label: `Изучение · × ${table}`,
       questions,
       timer: 'none',
       hints: true,
@@ -968,9 +970,9 @@
     const best = state.best.check;
     app.innerHTML = `
       <div class="wrap narrow mt-page">
-        <a class="back" href="#/table">← Звёздная таблица</a>
-        <section class="panel glow mt-intro">
-          <span class="mt-intro-ico">⏱</span>
+        ${BACK('#/table', 'Звёздная таблица')}
+        <section class="panel mt-intro">
+          <span class="mt-intro-ico">${IS.icon('timer', 24)}</span>
           <h1>Проверка</h1>
           <p class="lead">${CHECK_COUNT} случайных примеров, на каждый — ${CHECK_SECONDS} секунд. Подсказок нет.</p>
           <ul class="mt-facts-row">
@@ -979,7 +981,7 @@
             <li><b>${best ? `${best.score}/${best.total}` : '—'}</b><span>рекорд</span></li>
           </ul>
           <p class="muted small">Не успел — без штрафа: пример просто вернётся в тренировку дня.</p>
-          <div class="actions"><button class="btn big" id="mt-start">Начать <span class="mt-arrow">→</span></button></div>
+          <div class="actions"><button class="btn big" id="mt-start">Начать <span class="mt-arrow">${ARROW()}</span></button></div>
         </section>
       </div>`;
     app.querySelector('#mt-start').addEventListener('click', () => runCheck(app));
@@ -994,7 +996,7 @@
     countdown(app, 'Проверка · приготовься', () =>
       runSession(app, {
         kind: 'check',
-        label: `⏱ Проверка · ${CHECK_SECONDS} с на ответ`,
+        label: `Проверка · ${CHECK_SECONDS} с на ответ`,
         questions: keys.map(toQuestion),
         timer: 'hard',
         seconds: CHECK_SECONDS,
@@ -1021,9 +1023,9 @@
   function notice(app, { icon, title, text, actions }) {
     app.innerHTML = `
       <div class="wrap narrow mt-page">
-        <a class="back" href="#/table">← Звёздная таблица</a>
+        ${BACK('#/table', 'Звёздная таблица')}
         <section class="panel mt-intro mt-notice">
-          <span class="mt-intro-ico">${icon}</span>
+          <span class="mt-intro-ico">${IS.icon(icon, 24)}</span>
           <h2>${title}</h2>
           <p class="lead">${text}</p>
           <div class="actions">${actions}</div>
@@ -1050,7 +1052,7 @@
     const pct = r.total ? r.score / r.total : 0;
     const rows = (r.answers || [])
       .map(
-        (a, i) => `<li class="${a.ok ? 'ok' : 'miss'}" style="--i:${i}"><span>${a.a} × ${a.b}</span><b>${a.given ?? '—'}</b><em>${a.ok ? '✓' : `✗ ${a.a * a.b}`}</em><small>${IS.util.seconds(a.ms || 0)}</small></li>`,
+        (a, i) => `<li class="${a.ok ? 'ok' : 'miss'}" style="--i:${i}"><span>${a.a} × ${a.b}</span><b>${a.given ?? '—'}</b><em>${a.ok ? IS.icon('check', 16) : `${IS.icon('x', 16)}${a.a * a.b}`}</em><small>${IS.util.seconds(a.ms || 0)}</small></li>`,
       )
       .join('');
     return `
@@ -1058,21 +1060,21 @@
         ${starsHTML(starsFor(pct))}
         <p class="mt-result-title">${esc(test.title || 'Контрольная')}</p>
         <div class="big"><span id="mt-score">${fresh ? 0 : r.score}</span><small>/${r.total}</small></div>
-        <h2 class="mt-result-head">${pct >= 0.9 ? 'Отлично!' : pct >= 0.7 ? 'Хорошо!' : pct >= 0.5 ? 'Неплохо — есть над чем поработать' : 'Нужно ещё потренироваться'}</h2>
+        <h2 class="mt-result-head">${pct >= 0.9 ? 'Отлично' : pct >= 0.7 ? 'Хорошо' : pct >= 0.5 ? 'Неплохо — есть над чем поработать' : 'Нужно ещё потренироваться'}</h2>
         <p class="muted">${Math.round(pct * 100)}% верно · ${IS.util.date(r.at || Date.now(), true)}${fresh ? ' · результат отправлен учителю' : ''}</p>
       </div>
-      <section class="panel mt-testlist"><div class="panel-title"><h3>Ответы</h3><span class="muted small">${r.score} из ${r.total}</span></div><ol>${rows}</ol></section>`;
+      <section class="panel mt-testlist"><div class="panel-title"><h3>Ответы</h3><span class="mt-meta">${r.score} из ${r.total}</span></div><ol>${rows}</ol></section>`;
   }
 
   function testPage(app, { id }) {
     const test = IS.tests.get(id);
     const me = IS.auth.current();
     if (!test) {
-      return notice(app, { icon: '🔭', title: 'Контрольная не найдена', text: 'Возможно, учитель её удалил. Проверь ссылку.', actions: '<a class="btn" href="#/table">К звёздной карте</a>' });
+      return notice(app, { icon: 'telescope', title: 'Контрольная не найдена', text: 'Возможно, учитель её удалил. Проверь ссылку.', actions: '<a class="btn" href="#/table">К звёздной карте</a>' });
     }
     if (IS.auth.isGuest()) {
       return notice(app, {
-        icon: '🔐',
+        icon: 'lock',
         title: esc(test.title || 'Контрольная'),
         text: 'Контрольную можно пройти только после входа — так учитель увидит твой результат.',
         actions: `<a class="btn" href="#/login?next=${encodeURIComponent(`table/test/${id}`)}">Войти</a><a class="btn ghost" href="#/table">Пока потренируюсь</a>`,
@@ -1080,25 +1082,25 @@
     }
     const teacherPreview = IS.auth.isTeacher();
     if (!(me.classIds || []).includes(test.classId) && !teacherPreview) {
-      return notice(app, { icon: '🪐', title: 'Это контрольная другого класса', text: 'Попроси у учителя код класса и вступи в него в профиле — тогда контрольная откроется.', actions: '<a class="btn" href="#/profile">В профиль</a><a class="btn ghost" href="#/table">К карте</a>' });
+      return notice(app, { icon: 'orbit', title: 'Это контрольная другого класса', text: 'Попроси у учителя код класса и вступи в него в профиле — тогда контрольная откроется.', actions: '<a class="btn" href="#/profile">В профиль</a><a class="btn ghost" href="#/table">К карте</a>' });
     }
     const prev = teacherPreview ? null : IS.tests.resultOf(id, me.id);
     if (prev && !test.retake) {
-      app.innerHTML = `<div class="wrap narrow mt-page mt-result"><a class="back" href="#/table">← Звёздная таблица</a>
-        <p class="badge good mt-done-badge">✓ Контрольная уже пройдена</p>${testResultHTML(test, prev)}
+      app.innerHTML = `<div class="wrap narrow mt-page mt-result">${BACK('#/table', 'Звёздная таблица')}
+        <p class="badge good mt-done-badge">${IS.icon('check', 14)}Контрольная уже пройдена</p>${testResultHTML(test, prev)}
         <div class="actions"><a class="btn" href="#/table">К звёздной карте</a></div></div>`;
       return;
     }
     if (!test.open && !teacherPreview) {
-      return notice(app, { icon: '🔒', title: 'Контрольная закрыта', text: 'Учитель пока закрыл эту контрольную. Загляни позже.', actions: '<a class="btn" href="#/table">К карте</a>' });
+      return notice(app, { icon: 'lock', title: 'Контрольная закрыта', text: 'Учитель пока закрыл эту контрольную. Загляни позже.', actions: '<a class="btn" href="#/table">К карте</a>' });
     }
     const questions = buildTestQuestions(test);
     const secs = Number(test.seconds) || 0;
     app.innerHTML = `
       <div class="wrap narrow mt-page">
-        <a class="back" href="#/table">← Звёздная таблица</a>
-        <section class="panel glow mt-intro">
-          <span class="badge gold">📝 Контрольная от учителя${IS.classes.get(test.classId) ? ` · ${esc(IS.classes.get(test.classId).name)}` : ''}</span>
+        ${BACK('#/table', 'Звёздная таблица')}
+        <section class="panel mt-intro">
+          <span class="badge">${IS.icon('file-pen-line', 14)}Контрольная от учителя${IS.classes.get(test.classId) ? ` · ${esc(IS.classes.get(test.classId).name)}` : ''}</span>
           <h1>${esc(test.title || 'Контрольная')}</h1>
           <p class="lead">Таблицы: ${esc((test.tables || []).join(', '))}. Подсказок не будет — отвечай сам.</p>
           <ul class="mt-facts-row">
@@ -1108,7 +1110,7 @@
           </ul>
           ${prev ? `<p class="muted small">Прошлый результат: ${prev.score} из ${prev.total}. Засчитается последняя попытка.</p>` : ''}
           ${teacherPreview ? '<p class="badge">Режим учителя: результат не сохранится</p>' : ''}
-          <div class="actions"><button class="btn big" id="mt-start" ${questions.length ? '' : 'disabled'}>Начать <span class="mt-arrow">→</span></button></div>
+          <div class="actions"><button class="btn big" id="mt-start" ${questions.length ? '' : 'disabled'}>Начать <span class="mt-arrow">${ARROW()}</span></button></div>
         </section>
       </div>`;
     app.querySelector('#mt-start').focus();
@@ -1118,7 +1120,7 @@
       countdown(app, test.title || 'Контрольная', () =>
         runSession(app, {
           kind: 'test',
-          label: `📝 ${test.title || 'Контрольная'}`,
+          label: test.title || 'Контрольная',
           questions,
           timer: secs ? 'hard' : 'none',
           seconds: secs,
@@ -1156,9 +1158,9 @@
     id: 'table',
     title: 'Звёздная таблица',
     subject: 'math',
-    glyph: '✦',
+    glyph: '×',
     cls: 'violet',
-    color: '#c4b0ff',
+    color: '#9d8cf0',
     tagline: 'Таблица умножения',
     summary(userId) {
       const s = IS.store.getFor(userId, 'table', {}) || {};

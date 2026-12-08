@@ -14,13 +14,13 @@
   // Ранги и награды ученика
   // =====================================================================
   const RANKS = [
-    { at: 0, title: 'Новичок', icon: '🌱' },
-    { at: 50, title: 'Пилот', icon: '🛰️' },
-    { at: 200, title: 'Штурман', icon: '🧭' },
-    { at: 500, title: 'Капитан', icon: '🚀' },
-    { at: 1000, title: 'Командор', icon: '🌟' },
-    { at: 2500, title: 'Легенда галактики', icon: '👑' },
-  ];
+    { at: 0, title: 'Новичок', ic: 'sprout' },
+    { at: 50, title: 'Пилот', ic: 'satellite' },
+    { at: 200, title: 'Штурман', ic: 'compass' },
+    { at: 500, title: 'Капитан', ic: 'rocket' },
+    { at: 1000, title: 'Командор', ic: 'medal' },
+    { at: 2500, title: 'Легенда галактики', ic: 'crown' },
+  ].map((r) => ({ ...r, icon: IS.icon(r.ic, 16) }));
   function rankOf(stars) {
     let i = 0;
     while (i + 1 < RANKS.length && stars >= RANKS[i + 1].at) i++;
@@ -55,19 +55,19 @@
       : 0;
     const triedAll = ['spelling', 'table', 'anzan'].every((id) => IS.progress.sumFor(userId, id).t > 0);
     const list = [
-      ['first', '⭐', 'Первая звезда', 'Ответь верно в любом тренажёре', s.totalStars, 1],
-      ['goal', '🎯', 'Цель дня', 'Набери 20 звёзд за один день', bestDay, 20],
-      ['streak3', '🔥', 'Три дня подряд', 'Занимайся 3 дня без пропусков', maxStreak(p), 3],
-      ['streak7', '☄️', 'Неделя огня', 'Занимайся 7 дней без пропусков', maxStreak(p), 7],
-      ['stars100', '🌌', 'Звездочёт', 'Собери 100 звёзд', s.totalStars, 100],
-      ['stars500', '🪐', 'Млечный путь', 'Собери 500 звёзд', s.totalStars, 500],
-      ['planets', '🧑‍🚀', 'Исследователь', 'Позанимайся во всех трёх тренажёрах', triedAll ? 1 : 0, 1],
-      ['words', '🐝', 'Знаток слов', '200 верных слов в Spelling Bee', sum('spelling'), 200],
-      ['table', '✦', 'Пол-неба', 'Зажги половину «Звёздной таблицы»', Math.round(pctOf('table') * 100), 50],
-      ['anzan', '⚡', 'Молния', '100 верных примеров в Анзане', sum('anzan'), 100],
-      ['sniper', '🏹', 'Снайпер', '90% верных за неделю (от 50 ответов)', weekAnswers >= 50 ? s.weekAccuracy || 0 : 0, 90],
-      ['task', '📌', 'Исполнитель', 'Выполни задание учителя', doneTasks, 1],
-      ['test', '🏆', 'Отличник', 'Напиши контрольную на 100%', tests.some((r) => r.score === r.total) ? 1 : 0, 1],
+      ['first', IS.star(20), 'Первая звезда', 'Ответь верно в любом тренажёре', s.totalStars, 1],
+      ['goal', IS.icon('target'), 'Цель дня', 'Набери 20 звёзд за один день', bestDay, 20],
+      ['streak3', IS.icon('flame'), 'Три дня подряд', 'Занимайся 3 дня без пропусков', maxStreak(p), 3],
+      ['streak7', IS.icon('milestone'), 'Неделя огня', 'Занимайся 7 дней без пропусков', maxStreak(p), 7],
+      ['stars100', IS.icon('telescope'), 'Звездочёт', 'Собери 100 звёзд', s.totalStars, 100],
+      ['stars500', IS.icon('orbit'), 'Млечный путь', 'Собери 500 звёзд', s.totalStars, 500],
+      ['planets', IS.icon('compass'), 'Исследователь', 'Позанимайся во всех трёх тренажёрах', triedAll ? 1 : 0, 1],
+      ['words', IS.icon('spell-check'), 'Знаток слов', '200 верных слов в Spelling Bee', sum('spelling'), 200],
+      ['table', IS.icon('grid-3x3'), 'Пол-неба', 'Зажги половину «Звёздной таблицы»', Math.round(pctOf('table') * 100), 50],
+      ['anzan', IS.icon('zap'), 'Молния', '100 верных примеров в Анзане', sum('anzan'), 100],
+      ['sniper', IS.icon('crosshair'), 'Снайпер', '90% верных за неделю (от 50 ответов)', weekAnswers >= 50 ? s.weekAccuracy || 0 : 0, 90],
+      ['task', IS.icon('pin'), 'Исполнитель', 'Выполни задание учителя', doneTasks, 1],
+      ['test', IS.icon('trophy'), 'Отличник', 'Напиши контрольную на 100%', tests.some((r) => r.score === r.total) ? 1 : 0, 1],
     ];
     return list.map(([id, icon, title, desc, cur, target]) => ({ id, icon, title, desc, cur: Math.min(cur, target), target, done: cur >= target }));
   }
@@ -77,11 +77,12 @@
   // =====================================================================
   const weekHtml = (week) =>
     `<div class="week">${week
-      .map((d) => `<div class="wday ${d.done ? 'done' : ''} ${d.today ? 'today' : ''}">${d.label}<i title="${count(d.stars, STARS)}">${d.done ? '✓' : ''}</i></div>`)
+      .map((d) => `<div class="wday ${d.done ? 'done' : ''} ${d.today ? 'today' : ''}">${d.label}<i title="${count(d.stars, STARS)}">${d.done ? IS.star(16) : ''}</i></div>`)
       .join('')}</div>`;
 
-  function statTile(value, label, icon, tone = '') {
-    return `<div class="panel stat-tile hover ${tone}"><span class="st-icon">${icon}</span><b data-count="${value ?? ''}">${value ?? '—'}</b><span>${label}</span></div>`;
+  /** Плитка-показатель: подпись и число. Без иконок — число говорит само. */
+  function statTile(value, label, _icon, tone = '') {
+    return `<div class="panel stat-tile hover ${tone}"><span class="st-label">${label}</span><b data-count="${value ?? ''}">${value ?? '—'}</b></div>`;
   }
   function runCountUps(root) {
     root.querySelectorAll('[data-count]').forEach((el) => {
@@ -117,7 +118,7 @@
       cells += `<i class="hm l${lvl}" title="${date(x.d)}: ${count(x.v, STARS)}" style="--i:${vals.indexOf(x)}"></i>`;
     }
     return `<div class="heatmap-wrap"><div class="hm-days"><span>Пн</span><span></span><span>Ср</span><span></span><span>Пт</span><span></span><span>Вс</span></div><div class="heatmap" style="--w:${weeks}">${cells}</div></div>
-      <div class="hm-legend"><span class="muted small">меньше</span><i class="hm l0"></i><i class="hm l1"></i><i class="hm l2"></i><i class="hm l3"></i><i class="hm l4"></i><span class="muted small">больше</span></div>`;
+      <div class="hm-legend"><span class="muted small">Меньше</span><i class="hm l0"></i><i class="hm l1"></i><i class="hm l2"></i><i class="hm l3"></i><i class="hm l4"></i><span class="muted small">Больше</span></div>`;
   }
 
   /** Столбики звёзд по дням. */
@@ -156,7 +157,7 @@
         <div><b>${tot.t ? Math.round((tot.c / tot.t) * 100) + '%' : '—'}</b><span>точность</span></div>
       </div>
       <p class="tt-line">${esc(s.line)}</p>
-      <div class="row"><a class="btn" href="#/${t.id}">Открыть →</a></div>
+      <div class="row"><a class="btn" href="#/${t.id}">Открыть</a></div>
     </div>`;
   }
 
@@ -168,10 +169,10 @@
       ${t ? IS.ui.planet(t, { size: 'sm', ring: false }) : ''}
       <div class="assign-body">
         <div class="row between"><b>${esc(a.title || (t ? t.title : 'Задание'))}</b>
-          ${a.complete ? '<span class="badge good">Готово ✓</span>' : a.due ? `<span class="badge ${overdue ? 'bad' : ''}">${overdue ? 'просрочено' : 'до ' + date(a.due)}</span>` : ''}</div>
+          ${a.complete ? '<span class="badge good">Готово</span>' : a.due ? `<span class="badge ${overdue ? 'bad' : ''}">${overdue ? 'Просрочено' : 'до ' + date(a.due)}</span>` : ''}</div>
         <span class="muted small">${esc(IS.classes.get(a.classId)?.name || '')} · ${esc(t?.title || '')}${tagLabel ? ' · ' + esc(tagLabel) : ''}</span>
         <div class="bar ${a.complete ? 'good' : ''}"><i data-width="${Math.round(a.ratio * 100)}%"></i></div>
-        <span class="small muted">${a.done} из ${a.target} верных ответов</span>
+        <span class="small muted"><span class="mono">${a.done} из ${a.target}</span> верных ответов</span>
       </div>
     </a>`;
   }
@@ -181,7 +182,7 @@
       <span class="aw-icon">${b.icon}</span>
       <b>${esc(b.title)}</b>
       <span class="muted small">${esc(b.desc)}</span>
-      ${b.done ? '<span class="badge good">Получено</span>' : `<div class="bar"><i data-width="${Math.round((b.cur / b.target) * 100)}%"></i></div><span class="muted small">${b.cur} / ${b.target}</span>`}
+      ${b.done ? '<span class="badge good">Получено</span>' : `<div class="bar"><i data-width="${Math.round((b.cur / b.target) * 100)}%"></i></div><span class="muted small mono">${b.cur} / ${b.target}</span>`}
     </div>`;
   }
 
@@ -195,11 +196,11 @@
         <aside class="cab-side">
           ${side}
           <nav class="cab-nav">${nav
-            .map((n) => `<a href="${n.href}" class="${n.id === active ? 'on' : ''}"><i>${n.icon}</i><span>${esc(n.label)}</span>${n.count ? `<em>${n.count}</em>` : ''}</a>`)
+            .map((n) => `<a href="${n.href}" class="${n.id === active ? 'on' : ''}"><i>${IS.icon.has(n.icon) ? IS.icon(n.icon) : n.icon}</i><span>${esc(n.label)}</span>${n.count ? `<em>${n.count}</em>` : ''}</a>`)
             .join('')}</nav>
         </aside>
         <div class="cab-main">
-          <nav class="cab-chips">${nav.map((n) => `<a href="${n.href}" class="chip ${n.id === active ? 'on' : ''}">${n.icon} ${esc(n.label)}${n.count ? ` <small>${n.count}</small>` : ''}</a>`).join('')}</nav>
+          <nav class="cab-chips">${nav.map((n) => `<a href="${n.href}" class="chip ${n.id === active ? 'on' : ''}">${esc(n.label)}${n.count ? ` <small>${n.count}</small>` : ''}</a>`).join('')}</nav>
           <div class="cab-body stagger">${html}</div>
         </div>
       </div>`;
@@ -259,22 +260,22 @@
     if (!IS.auth.isGuest()) return IS.go('');
     const { body, next } = authShell(app, 'login');
     body.innerHTML = `
-      <h2>С возвращением!</h2>
-      <p class="muted">Нужны только логин и пароль, которые ты придумал при регистрации.</p>
+      <h2>Вход</h2>
+      <p class="muted">Логин и пароль, которые ты придумал при регистрации</p>
       <form class="form" id="f" autocomplete="on" style="margin-top:20px">
         <label class="field"><span>Логин</span><input class="input" name="login" autocomplete="username" required></label>
         <label class="field"><span>Пароль</span><input class="input" name="password" type="password" autocomplete="current-password" required></label>
         <div class="form-error" id="err"></div>
-        <button class="btn block big" type="submit">Войти →</button>
+        <button class="btn block big" type="submit">Войти</button>
       </form>
-      <p class="muted small center" style="margin-top:16px">Нет аккаунта? <a class="link" href="#/register">Зарегистрируйся</a></p>`;
+      <p class="muted small center" style="margin-top:16px">Нет аккаунта? <a class="link" href="#/register">Регистрация</a></p>`;
     body.querySelector('#f').addEventListener('submit', async (e) => {
       e.preventDefault();
       const f = new FormData(e.target);
       try {
         const u = await IS.auth.login(f.get('login'), f.get('password'));
         IS.fx.burstAt(e.target.querySelector('.btn'), { count: 40, speed: 1.6 });
-        IS.ui.toast(`Привет, ${u.name.split(' ')[0]}!`, 'good');
+        IS.ui.toast(`Вы вошли как ${u.name.split(' ')[0]}`, 'good');
         IS.go(next || '');
       } catch (err) {
         body.querySelector('#err').textContent = err.message;
@@ -289,11 +290,11 @@
     let role = 'student';
     const draw = () => {
       body.innerHTML = `
-        <h2>Создай аккаунт</h2>
-        <p class="muted">Кто ты?</p>
+        <h2>Регистрация</h2>
+        <p class="muted">Кто ты</p>
         <div class="role-pick">
-          <button type="button" class="role-card ${role === 'student' ? 'on' : ''}" data-role="student" data-spark><span>🧑‍🚀</span><b>Ученик</b><small>Тренируюсь и зажигаю звёзды</small></button>
-          <button type="button" class="role-card ${role !== 'student' ? 'on' : ''}" data-role="teacher" data-spark><span>🎓</span><b>Учитель</b><small>Веду классы и смотрю отчёты</small></button>
+          <button type="button" class="role-card ${role === 'student' ? 'on' : ''}" data-role="student" data-spark><span>${IS.icon('user-round', 22)}</span><b>Ученик</b><small>Тренируюсь и зажигаю звёзды</small></button>
+          <button type="button" class="role-card ${role !== 'student' ? 'on' : ''}" data-role="teacher" data-spark><span>${IS.icon('graduation-cap', 22)}</span><b>Учитель</b><small>Веду классы и смотрю отчёты</small></button>
         </div>
         <form class="form" id="f" autocomplete="on">
           <label class="field"><span>Имя и фамилия</span><input class="input" name="name" autocomplete="name" placeholder="${role === 'student' ? 'Айдана Садыкова' : 'Гульнара Асановна'}" required></label>
@@ -302,13 +303,13 @@
             <label class="field"><span>Пароль</span><input class="input" name="password" type="password" autocomplete="new-password" placeholder="от 6 символов" required></label>
           </div>
           ${role === 'student'
-            ? '<label class="field"><span>Код класса <span class="muted">— необязательно, можно ввести потом в настройках</span></span><input class="input code-input" name="classCode" placeholder="например, K7QX2M" maxlength="8"></label>'
+            ? '<label class="field"><span>Код класса <span class="muted">— можно ввести позже в настройках</span></span><input class="input code-input" name="classCode" placeholder="например, K7QX2M" maxlength="8"></label>'
             : `<label class="field"><span>Должность</span><select class="input select" name="role"><option value="teacher">Учитель / классный руководитель</option><option value="headTeacher">Завуч — видит все классы</option></select></label>
                <p class="muted small">После регистрации создайте класс — сайт выдаст код, который вы дадите ученикам.</p>`}
           <div class="form-error" id="err"></div>
-          <button class="btn block big" type="submit">Создать аккаунт →</button>
+          <button class="btn block big" type="submit">Создать аккаунт</button>
         </form>
-        <p class="muted small center" style="margin-top:14px">Аккаунт хранится на сервере — входи с любого компьютера или телефона.</p>`;
+        <p class="muted small center" style="margin-top:16px">Аккаунт хранится на сервере — входи с любого компьютера или телефона</p>`;
       body.querySelectorAll('[data-role]').forEach((b) =>
         b.addEventListener('click', () => {
           role = b.dataset.role;
@@ -328,7 +329,7 @@
             classCode: f.get('classCode'),
           });
           IS.fx.confetti();
-          IS.ui.toast(`Добро пожаловать, ${u.name.split(' ')[0]}!`, 'good');
+          IS.ui.toast(`Аккаунт создан: ${u.name.split(' ')[0]}`, 'good');
           IS.go(next || '');
         } catch (err) {
           body.querySelector('#err').textContent = err.message;

@@ -14,12 +14,12 @@
     const goal = IS.progress.goalOf(me.id);
     const section = IS.query().get('s') || 'profile';
     const SECTIONS = [
-      ['profile', '👤', 'Профиль'],
-      ['security', '🔒', 'Безопасность'],
-      ['class', isStudent ? '👥' : '🏫', isStudent ? 'Мой класс' : 'Мои классы'],
-      ...(isStudent ? [['study', '🎯', 'Занятия']] : []),
-      ['effects', '✨', 'Эффекты'],
-      ['data', '💾', 'Данные'],
+      ['profile', 'user-round', 'Профиль'],
+      ['security', 'lock', 'Безопасность'],
+      ['class', isStudent ? 'users' : 'school', isStudent ? 'Мой класс' : 'Мои классы'],
+      ...(isStudent ? [['study', 'target', 'Занятия']] : []),
+      ['effects', 'eye', 'Эффекты'],
+      ['data', 'database', 'Данные'],
     ];
 
     app.innerHTML = `
@@ -29,8 +29,8 @@
           <div><h1>Настройки аккаунта</h1><p class="lead">${esc(me.name)} · <span class="badge gold">${esc(IS.auth.roleTitle(me.role))}</span> <span class="muted">@${esc(me.login)}</span></p></div>
         </div>
         <div class="set-layout">
-          <nav class="set-nav">${SECTIONS.map(([id, icon, label]) => `<a href="#/settings?s=${id}" class="${id === section ? 'on' : ''}"><i>${icon}</i>${label}</a>`).join('')}
-            <button class="set-logout" id="logout"><i>🚪</i>Выйти</button></nav>
+          <nav class="set-nav">${SECTIONS.map(([id, icon, label]) => `<a href="#/settings?s=${id}" class="${id === section ? 'on' : ''}"><i>${IS.icon(icon, 18)}</i>${label}</a>`).join('')}
+            <button class="set-logout" id="logout"><i>${IS.icon('log-out', 18)}</i>Выйти</button></nav>
           <div class="set-body stagger" id="set-body"></div>
         </div>
       </section>`;
@@ -125,14 +125,14 @@
             ${classes.length
               ? `<div class="class-list">${classes.map((c) => `<a class="class-chip" href="#/teacher/class/${c.id}"><b>${esc(c.name)}</b><span class="code-pill">${esc(c.code)}</span><span class="muted small">${count(IS.classes.students(c.id).length, ['ученик', 'ученика', 'учеников'])}</span></a>`).join('')}</div>`
               : '<p class="muted">Классов пока нет.</p>'}
-            <a class="btn" href="#/teacher/classes" style="margin-top:16px">Управлять классами →</a>
+            <a class="btn" href="#/teacher/classes" style="margin-top:16px">Управлять классами</a>
           </div>`;
       body.querySelector('#join-f')?.addEventListener('submit', (e) => {
         e.preventDefault();
         try {
           const c = IS.auth.joinClass(new FormData(e.target).get('code'));
           IS.fx.confetti();
-          IS.ui.toast(`Ты в классе «${c.name}»!`, 'good');
+          IS.ui.toast(`Ты в классе «${c.name}»`, 'good');
           IS.render();
         } catch (x) {
           body.querySelector('#join-err').textContent = x.message;
@@ -198,7 +198,7 @@
         <div class="panel">
           <h2>Мои данные</h2>
           <p class="muted">Скачай всё, что сайт знает о тебе: прогресс, ответы, настройки — одним файлом.</p>
-          <button class="btn ghost" id="export" style="margin-top:14px">⬇ Скачать мои данные (JSON)</button>
+          <button class="btn ghost" id="export" style="margin-top:14px">${IS.icon('download', 16)} Скачать мои данные (JSON)</button>
         </div>
         <div class="panel danger-zone">
           <h2>Удалить аккаунт</h2>

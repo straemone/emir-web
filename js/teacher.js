@@ -30,19 +30,19 @@
     const students = myStudents();
     const tests = classes.flatMap((c) => IS.tests.forClass(c.id)).filter((t) => t.open);
     const side = `
-      <a class="cab-me" href="#/settings">${IS.ui.avatar(me, 54)}<div><b>${esc(me.name)}</b><span class="muted small">🎓 ${esc(IS.auth.roleTitle(me.role))}</span></div></a>
+      <a class="cab-me" href="#/settings">${IS.ui.avatar(me, 54)}<div><b>${esc(me.name)}</b><span class="muted small">${esc(IS.auth.roleTitle(me.role))}</span></div></a>
       <div class="cab-mini-stats"><div><b>${classes.length}</b><span>${plural(classes.length, ['класс', 'класса', 'классов'])}</span></div><div><b>${students.length}</b><span>${plural(students.length, ['ученик', 'ученика', 'учеников'])}</span></div></div>
-      <button class="btn block sm" id="quick-class">+ Новый класс</button>`;
+      <button class="btn block sm" id="quick-class">${IS.icon('plus',16)} Новый класс</button>`;
     const body = K.shell(app, {
       active,
       side,
       html,
       nav: [
-        { id: 'home', href: '#/cabinet', icon: '🏠', label: 'Обзор' },
-        { id: 'classes', href: '#/teacher/classes', icon: '🏫', label: 'Классы', count: classes.length || '' },
-        { id: 'students', href: '#/teacher/students', icon: '🧑‍🚀', label: 'Ученики', count: students.length || '' },
-        { id: 'tasks', href: '#/teacher/tasks', icon: '📌', label: 'Задания' },
-        { id: 'tests', href: '#/teacher/tests', icon: '📝', label: 'Контрольные', count: tests.length || '' },
+        { id: 'home', href: '#/cabinet', icon: 'house', label: 'Обзор' },
+        { id: 'classes', href: '#/teacher/classes', icon: 'school', label: 'Классы', count: classes.length || '' },
+        { id: 'students', href: '#/teacher/students', icon: 'users', label: 'Ученики', count: students.length || '' },
+        { id: 'tasks', href: '#/teacher/tasks', icon: 'pin', label: 'Задания' },
+        { id: 'tests', href: '#/teacher/tests', icon: 'file-pen-line', label: 'Контрольные', count: tests.length || '' },
       ],
     });
     app.querySelector('#quick-class')?.addEventListener('click', createClassModal);
@@ -75,7 +75,7 @@
     });
   }
 
-  const noClasses = () => `<div class="panel empty"><b>🏫</b><h2>Сначала создайте класс</h2><p>Сайт выдаст код — ученики введут его при регистрации или в профиле.</p><button class="btn" data-new-class style="margin-top:18px">Создать класс</button></div>`;
+  const noClasses = () => `<div class="panel empty"><b>${IS.icon('school')}</b><h2>Сначала создайте класс</h2><p>Сайт выдаст код — ученики введут его при регистрации или в профиле</p><button class="btn" data-new-class style="margin-top:18px">Создать класс</button></div>`;
   const bindNewClass = (root) => root.querySelectorAll('[data-new-class]').forEach((b) => b.addEventListener('click', createClassModal));
 
   // =====================================================================
@@ -106,31 +106,32 @@
       .map((x) => ({ ...x, w: x.s.week.reduce((n, d) => n + d.stars, 0) }))
       .sort((a, b) => b.w - a.w)
       .slice(0, 5);
-    const hour = new Date().getHours();
+    const todayRaw = new Date().toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long' });
+    const today = todayRaw[0].toUpperCase() + todayRaw.slice(1);
 
     const html = `
       <div class="cab-title">
-        <div><span class="eyebrow">${new Date().toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long' })}</span>
-        <h1>${hour < 12 ? 'Доброе утро' : hour < 18 ? 'Здравствуйте' : 'Добрый вечер'}, ${esc(me.name.split(' ')[0])}!</h1>
-        <p class="lead">${classes.length ? `Сегодня занимались ${activeToday} из ${count(students.length, ['ученика', 'учеников', 'учеников'])}.` : 'Начните с класса — ученики присоединятся по коду.'}</p></div>
+        <div><span class="eyebrow">Кабинет учителя · ${esc(me.name.split(' ')[0])}</span>
+        <h1>${esc(today)}</h1>
+        <p class="lead">${classes.length ? `Сегодня занимались ${activeToday} из ${count(students.length, ['ученика', 'учеников', 'учеников'])}` : 'Начните с класса — ученики присоединятся по коду'}</p></div>
         <div class="quick-actions">
-          <button class="btn" data-new-class>+ Класс</button>
-          <a class="btn ghost" href="#/teacher/tasks?new=1">+ Задание</a>
-          <a class="btn ghost" href="#/teacher/tests?new=1">+ Контрольная</a>
+          <button class="btn" data-new-class>${IS.icon('plus',16)} Класс</button>
+          <a class="btn ghost" href="#/teacher/tasks?new=1">${IS.icon('plus',16)} Задание</a>
+          <a class="btn ghost" href="#/teacher/tests?new=1">${IS.icon('plus',16)} Контрольная</a>
         </div>
       </div>
       ${classes.length ? `
       <div class="kpis">
-        ${K.statTile(students.length, plural(students.length, ['ученик', 'ученика', 'учеников']), '🧑‍🚀')}
-        ${K.statTile(activeToday, 'занимались сегодня', '⚡')}
-        ${K.statTile(avgAcc, avgAcc === null ? 'точность класса' : '% средняя точность недели', '🎯')}
-        ${K.statTile(tasks.length + tests.filter((t) => t.open).length, 'заданий и контрольных', '📌')}
+        ${K.statTile(students.length, students.length === 1 ? 'Ученик' : 'Учеников')}
+        ${K.statTile(activeToday, 'Занимались сегодня')}
+        ${K.statTile(avgAcc, 'Точность за неделю, %')}
+        ${K.statTile(tasks.length + tests.filter((t) => t.open).length, 'Заданий и контрольных')}
       </div>
       <div class="cab-grid">
         <div class="stack">
           <div class="panel"><div class="panel-title"><h2>Активность учеников</h2><span class="muted small">звёзды всех учеников за 14 дней</span></div>${K.dayChart(students.map((u) => u.id), 14)}</div>
           <div class="panel">
-            <div class="panel-title"><h2>Классы</h2><a class="link" href="#/teacher/classes">Все →</a></div>
+            <div class="panel-title"><h2>Классы</h2><a class="link" href="#/teacher/classes">Все</a></div>
             <div class="class-rows">${classes
               .map((c) => {
                 const st = IS.classes.students(c.id);
@@ -142,7 +143,7 @@
               .join('')}</div>
           </div>
           <div class="panel">
-            <div class="panel-title"><h2>Последние контрольные</h2><a class="link" href="#/teacher/tests">Все →</a></div>
+            <div class="panel-title"><h2>Последние контрольные</h2><a class="link" href="#/teacher/tests">Все</a></div>
             ${results.length
               ? `<div class="feed">${results.slice(0, 6).map(({ r, t }) => { const u = IS.auth.user(r.userId); const pc = pct(r.score, r.total); return `<a class="feed-row" href="#/teacher/test/${t.id}">${IS.ui.avatar(u, 32)}<div><b>${esc(u?.name || '')}</b><span class="muted small">${esc(t.title)} · ${date(r.at, true)}</span></div><span class="badge ${pc >= 80 ? 'good' : pc < 60 ? 'bad' : ''}">${pc}%</span></a>`; }).join('')}</div>`
               : '<p class="muted small">Результатов пока нет.</p>'}
@@ -150,15 +151,15 @@
         </div>
         <div class="stack">
           <div class="panel attention">
-            <div class="panel-title"><h3>🆘 Нужно внимание</h3><span class="badge ${attention.length ? 'bad' : 'good'}">${attention.length || '✓'}</span></div>
+            <div class="panel-title"><h3>Нужно внимание</h3><span class="badge ${attention.length ? 'bad' : 'good'}">${attention.length || IS.icon('check', 14)}</span></div>
             ${attention.length
               ? `<div class="feed">${attention.slice(0, 8).map((x) => `<div class="feed-row" data-u="${x.u?.id}">${IS.ui.avatar(x.u, 30)}<div><b>${esc(x.u?.name || '')}</b><span class="small ${x.tone === 'bad' ? 'bad-text' : 'muted'}">${esc(x.why)}</span></div></div>`).join('')}</div>`
-              : '<p class="muted small">Все занимаются и справляются 👌</p>'}
+              : '<p class="muted small">Все занимаются и справляются</p>'}
             ${overdue.length ? `<p class="small bad-text" style="margin-top:10px">Просроченных заданий: ${overdue.length}</p>` : ''}
           </div>
           <div class="panel">
-            <div class="panel-title"><h3>🏆 Лучшие за неделю</h3></div>
-            <ol class="leader">${top.map((x, i) => `<li data-u="${x.u.id}"><span class="place">${i < 3 ? ['🥇', '🥈', '🥉'][i] : i + 1}</span>${IS.ui.avatar(x.u, 30)}<b>${esc(x.u.name)}</b><span class="lv">★ ${x.w}</span></li>`).join('') || '<li class="muted small">Пока пусто</li>'}</ol>
+            <div class="panel-title"><h3>Лучшие за неделю</h3></div>
+            <ol class="leader">${top.map((x, i) => `<li data-u="${x.u.id}"><span class="place p${i + 1}">${i + 1}</span>${IS.ui.avatar(x.u, 30)}<b>${esc(x.u.name)}</b><span class="lv">${IS.star(12)}${x.w}</span></li>`).join('') || '<li class="muted small">Пока пусто</li>'}</ol>
           </div>
           <div class="panel"><h3>Небо школы</h3><p class="muted small">звёзды всех учеников за 16 недель</p>${K.heatmap(students.map((u) => u.id), 16)}</div>
         </div>
@@ -176,7 +177,7 @@
     const me = IS.auth.current();
     const classes = myClasses();
     const html = `
-      <div class="cab-title"><div><h1>Классы</h1><p class="lead">У каждого класса свой код — ученики вводят его при регистрации или в профиле.</p></div><button class="btn" data-new-class>+ Новый класс</button></div>
+      <div class="cab-title"><div><h1>Классы</h1><p class="lead">У каждого класса свой код — ученики вводят его при регистрации или в профиле</p></div><button class="btn" data-new-class>${IS.icon('plus',16)} Новый класс</button></div>
       ${classes.length
         ? `<div class="class-grid">${classes
             .map((c) => {
@@ -186,7 +187,7 @@
               return `<a class="panel hover class-card" href="#/teacher/class/${c.id}" data-spark>
                 <div class="row between"><h2>${esc(c.name)}</h2><span class="code-pill">${esc(c.code)}</span></div>
                 <div class="avatars">${st.slice(0, 7).map((u) => IS.ui.avatar(u, 34)).join('')}${st.length > 7 ? `<span class="more">+${st.length - 7}</span>` : ''}${st.length ? '' : '<span class="muted small">пока никого</span>'}</div>
-                <div class="cc-stats"><span><b>${st.length}</b> ${plural(st.length, ['ученик', 'ученика', 'учеников'])}</span><span><b>${active}</b> сегодня</span><span><b>${stars}</b> ★ сегодня</span></div>
+                <div class="cc-stats"><span><b>${st.length}</b> ${plural(st.length, ['ученик', 'ученика', 'учеников'])}</span><span><b>${active}</b> сегодня</span><span><b>${stars}</b> ${IS.star(12)} сегодня</span></div>
                 ${me.role === 'headTeacher' && c.ownerId !== me.id ? `<span class="muted small">Учитель: ${esc(IS.auth.user(c.ownerId)?.name || '')}</span>` : ''}
               </a>`;
             })
@@ -204,7 +205,7 @@
     const tab = IS.query().get('tab') || 'students';
     const students = IS.classes.students(id);
     const html = `
-      <a class="back" href="#/teacher/classes">← Все классы</a>
+      <a class="back" href="#/teacher/classes">${IS.icon('chevron-left', 16)} Все классы</a>
       <div class="class-head">
         <div><h1>${esc(cls.name)}</h1><p class="lead">${count(students.length, ['ученик', 'ученика', 'учеников'])}</p></div>
         <div class="code-box" data-spark title="Нажмите, чтобы скопировать"><span class="muted small">Код для учеников</span><b>${esc(cls.code)}</b><span class="muted small">нажмите, чтобы скопировать</span></div>
@@ -252,7 +253,7 @@
     IS.ui.animateIn(body);
   }, { auth: 'teacher', tab: 'cabinet' });
 
-  const emptyClass = (cls) => `<div class="panel empty"><b>🧑‍🚀</b><h2>В классе пока никого</h2><p>Дайте ученикам код <b class="gold-text">${esc(cls.code)}</b> — они введут его при регистрации или в профиле.</p></div>`;
+  const emptyClass = (cls) => `<div class="panel empty"><b>${IS.icon('users')}</b><h2>В классе пока никого</h2><p>Дайте ученикам код <b class="gold-text">${esc(cls.code)}</b> — они введут его при регистрации или в профиле</p></div>`;
 
   function classMistakes(students) {
     return IS.trainers
@@ -268,16 +269,16 @@
   // ----- Таблица учеников (класс и «все ученики») -----
   function studentsTable(body, students, fileName, { showClass = false } = {}) {
     if (!students.length) {
-      body.innerHTML = showClass ? noClasses() : '<div class="panel empty"><b>🧑‍🚀</b><h2>В классе пока никого</h2><p>Дайте ученикам код класса.</p></div>';
+      body.innerHTML = showClass ? noClasses() : `<div class="panel empty"><b>${IS.icon('users')}</b><h2>В классе пока никого</h2><p>Дайте ученикам код класса</p></div>`;
       bindNewClass(body);
       return;
     }
     const rows = students.map((u) => ({ u, s: IS.progress.statsFor(u.id) })).sort((a, b) => b.s.totalStars - a.s.totalStars);
     body.innerHTML = `
       <div class="panel">
-        <div class="panel-title"><div class="row"><h2>Ученики</h2>${showClass ? '<input class="input search" id="q" placeholder="Поиск по имени…">' : ''}</div><button class="btn sm ghost" id="csv">⬇ Excel (CSV)</button></div>
+        <div class="panel-title"><div class="row"><h2>Ученики</h2>${showClass ? '<input class="input search" id="q" placeholder="Поиск по имени…">' : ''}</div><button class="btn sm ghost" id="csv">${IS.icon('download', 16)} Excel (CSV)</button></div>
         <div class="table-wrap"><table class="table" id="tbl">
-          <thead><tr><th>Ученик</th>${showClass ? '<th>Класс</th>' : ''}<th class="num">★ сегодня</th><th class="num">Серия</th><th class="num">★ всего</th><th class="num">Точность</th>${IS.trainers.map((t) => `<th class="num">${esc(t.title)}</th>`).join('')}<th>Был(а)</th></tr></thead>
+          <thead><tr><th>Ученик</th>${showClass ? '<th>Класс</th>' : ''}<th class="num">Сегодня</th><th class="num">Серия</th><th class="num">Всего</th><th class="num">Точность</th>${IS.trainers.map((t) => `<th class="num">${esc(t.title)}</th>`).join('')}<th>Был(а)</th></tr></thead>
           <tbody>${rows
             .map(({ u, s }) => {
               const idle = daysSince(s.lastActive);
@@ -285,7 +286,7 @@
                 <td><div class="row" style="flex-wrap:nowrap">${IS.ui.avatar(u, 34)}<div><b>${esc(u.name)}</b><div class="muted small">@${esc(u.login)}</div></div></div></td>
                 ${showClass ? `<td>${esc(u.cls?.name || '')}</td>` : ''}
                 <td class="num">${s.starsToday}/${s.goal}</td>
-                <td class="num">${s.streak ? '🔥 ' + s.streak : '—'}</td>
+                <td class="num">${s.streak || '—'}</td>
                 <td class="num">${fmt(s.totalStars)}</td>
                 <td class="num">${s.weekAccuracy === null ? '—' : `<span class="badge ${s.weekAccuracy >= 80 ? 'good' : s.weekAccuracy < 60 ? 'bad' : ''}">${s.weekAccuracy}%</span>`}</td>
                 ${IS.trainers.map((t) => `<td class="num">${Math.round(t.summary(u.id).pct * 100)}%</td>`).join('')}
@@ -320,7 +321,7 @@
       title: u.name,
       html: `
         <div class="row" style="margin-bottom:18px">${IS.ui.avatar(u, 56)}<div><span class="muted">@${esc(u.login)} · ${esc(classes.map((c) => c.name).join(', '))}</span>
-          <div class="row" style="margin-top:6px"><span class="badge gold">${rank.icon} ${esc(rank.title)}</span><span class="badge">★ ${s.totalStars}</span><span class="badge">🔥 ${s.streak}</span><span class="badge">🎯 ${s.weekAccuracy ?? '—'}%</span></div></div></div>
+          <div class="row" style="margin-top:6px"><span class="badge gold">${rank.icon} ${esc(rank.title)}</span><span class="badge">${IS.star(12)} ${s.totalStars}</span><span class="badge">${IS.icon('flame', 14)} ${s.streak}</span><span class="badge">${IS.icon('target', 14)} ${s.weekAccuracy ?? '—'}%</span></div></div></div>
         ${K.weekHtml(s.week)}
         <div class="grid3" style="margin-top:20px">${IS.trainers
           .map((t) => {
@@ -354,7 +355,7 @@
   function tasksList(body, classes, { classView = false } = {}) {
     const list = classes.flatMap((c) => IS.assignments.forClass(c.id)).sort((a, b) => b.createdAt - a.createdAt);
     body.innerHTML = `
-      ${classView ? `<div class="row between" style="margin-bottom:16px"><p class="muted">Задание — набрать нужное число верных ответов. Прогресс считается с момента выдачи.</p><button class="btn" id="new-task">+ Новое задание</button></div>` : ''}
+      ${classView ? `<div class="row between" style="margin-bottom:16px"><p class="muted">Задание — набрать нужное число верных ответов. Прогресс считается с момента выдачи</p><button class="btn" id="new-task">${IS.icon('plus',16)} Новое задание</button></div>` : ''}
       ${list.length
         ? `<div class="stack">${list
             .map((a) => {
@@ -365,7 +366,7 @@
               return `<div class="panel task-row">
                 <div class="row">${t ? IS.ui.planet(t, { size: 'sm', ring: false }) : ''}<div style="flex:1"><b>${esc(a.title)}</b><div class="muted small">${classView ? '' : esc(IS.classes.get(a.classId)?.name || '') + ' · '}${a.target} верных · выдано ${date(a.createdAt)}${a.due ? ` · <span class="${overdue ? 'bad-text' : ''}">до ${date(a.due)}</span>` : ''}</div></div>
                 <div class="task-done"><b>${done}/${students.length}</b><span class="muted small">выполнили</span></div>
-                <button class="icon-btn" data-del="${a.id}" title="Удалить">✕</button></div>
+                <button class="icon-btn" data-del="${a.id}" title="Удалить">${IS.icon('x', 16)}</button></div>
                 ${students.length ? `<div class="task-students">${students
                   .map((u) => {
                     const p = IS.assignments.progress(a, u.id);
@@ -375,7 +376,7 @@
               </div>`;
             })
             .join('')}</div>`
-        : '<div class="panel empty"><b>📌</b><h2>Заданий пока нет</h2><p>Например: «50 слов Junior до пятницы» или «Таблица на 7 — 40 верных».</p></div>'}`;
+        : `<div class="panel empty"><b>${IS.icon('pin')}</b><h2>Заданий пока нет</h2><p>Например: «50 слов Junior до пятницы» или «Таблица на 7 — 40 верных»</p></div>`}`;
     IS.ui.animateIn(body);
     body.querySelectorAll('[data-del]').forEach((b) =>
       b.addEventListener('click', async () => {
@@ -435,7 +436,7 @@
 
   IS.route('teacher/tasks', (app) => {
     const classes = myClasses();
-    const html = `<div class="cab-title"><div><h1>Задания</h1><p class="lead">Задание — набрать нужное число верных ответов в тренажёре. Ученики видят его у себя в кабинете.</p></div>${classes.length ? '<button class="btn" id="new-task-top">+ Новое задание</button>' : ''}</div><div id="tl"></div>`;
+    const html = `<div class="cab-title"><div><h1>Задания</h1><p class="lead">Задание — набрать нужное число верных ответов в тренажёре. Ученики видят его у себя в кабинете</p></div>${classes.length ? `<button class="btn" id="new-task-top">${IS.icon('plus',16)} Новое задание</button>` : ''}</div><div id="tl"></div>`;
     IS.teacherShell(app, 'tasks', html);
     const box = app.querySelector('#tl');
     if (!classes.length) {
@@ -452,7 +453,7 @@
   function testsList(body, classes, { classView = false } = {}) {
     const list = classes.flatMap((c) => IS.tests.forClass(c.id)).sort((a, b) => b.createdAt - a.createdAt);
     body.innerHTML = `
-      ${classView ? '<div class="row between" style="margin-bottom:16px"><p class="muted">Контрольная по таблице умножения: ученики видят её в кабинете, вы — отчёт.</p><button class="btn" id="new-test">+ Новая контрольная</button></div>' : ''}
+      ${classView ? `<div class="row between" style="margin-bottom:16px"><p class="muted">Контрольная по таблице умножения: ученики видят её в кабинете, вы — отчёт</p><button class="btn" id="new-test">${IS.icon('plus',16)} Новая контрольная</button></div>` : ''}
       ${list.length
         ? `<div class="stack">${list
             .map((t) => {
@@ -460,20 +461,20 @@
               const res = students.map((u) => IS.tests.resultOf(t.id, u.id)).filter(Boolean);
               const avg = res.length ? Math.round((res.reduce((n, r) => n + r.score / r.total, 0) / res.length) * 100) : null;
               return `<div class="panel test-row">
-                <div class="row"><span class="test-icon">📝</span><div style="flex:1"><b>${esc(t.title)}</b><div class="muted small">${classView ? '' : esc(IS.classes.get(t.classId)?.name || '') + ' · '}Таблицы: ${t.tables.join(', ')} · ${t.count} вопросов · ${t.seconds} с · ${date(t.createdAt)}</div></div>
+                <div class="row"><span class="test-icon">${IS.icon('file-pen-line', 20)}</span><div style="flex:1"><b>${esc(t.title)}</b><div class="muted small">${classView ? '' : esc(IS.classes.get(t.classId)?.name || '') + ' · '}Таблицы: ${t.tables.join(', ')} · ${t.count} вопросов · ${t.seconds} с · ${date(t.createdAt)}</div></div>
                 <div class="task-done"><b>${res.length}/${students.length}</b><span class="muted small">прошли</span></div>
                 <div class="task-done"><b>${avg === null ? '—' : avg + '%'}</b><span class="muted small">средний</span></div></div>
                 <div class="row" style="margin-top:14px">
-                  <a class="btn sm" href="#/teacher/test/${t.id}">Отчёт →</a>
+                  <a class="btn sm" href="#/teacher/test/${t.id}">Отчёт</a>
                   <label class="switch"><input type="checkbox" data-open="${t.id}" ${t.open ? 'checked' : ''}><i></i><span>Открыта</span></label>
                   <label class="switch"><input type="checkbox" data-retake="${t.id}" ${t.retake ? 'checked' : ''}><i></i><span>Можно пересдать</span></label>
                   <a class="btn sm ghost" href="#/table/test/${t.id}">Посмотреть как ученик</a>
-                  <button class="icon-btn" data-del="${t.id}" title="Удалить">✕</button>
+                  <button class="icon-btn" data-del="${t.id}" title="Удалить">${IS.icon('x', 16)}</button>
                 </div>
               </div>`;
             })
             .join('')}</div>`
-        : '<div class="panel empty"><b>📝</b><h2>Контрольных пока нет</h2><p>Выберите таблицы, число вопросов и время на ответ.</p></div>'}`;
+        : `<div class="panel empty"><b>${IS.icon('file-pen-line')}</b><h2>Контрольных пока нет</h2><p>Выберите таблицы, число вопросов и время на ответ</p></div>`}`;
     body.querySelectorAll('[data-open]').forEach((i) => i.addEventListener('change', () => IS.tests.update(i.dataset.open, { open: i.checked })));
     body.querySelectorAll('[data-retake]').forEach((i) => i.addEventListener('change', () => IS.tests.update(i.dataset.retake, { retake: i.checked })));
     body.querySelectorAll('[data-del]').forEach((b) =>
@@ -539,7 +540,7 @@
 
   IS.route('teacher/tests', (app) => {
     const classes = myClasses();
-    const html = `<div class="cab-title"><div><h1>Контрольные</h1><p class="lead">Контрольные по таблице умножения: таймер на ответ, без подсказок, отчёт с картой ошибок.</p></div>${classes.length ? '<button class="btn" id="new-test-top">+ Новая контрольная</button>' : ''}</div><div id="tl"></div>`;
+    const html = `<div class="cab-title"><div><h1>Контрольные</h1><p class="lead">Контрольные по таблице умножения: таймер на ответ, без подсказок, отчёт с картой ошибок</p></div>${classes.length ? `<button class="btn" id="new-test-top">${IS.icon('plus',16)} Новая контрольная</button>` : ''}</div><div id="tl"></div>`;
     IS.teacherShell(app, 'tests', html);
     const box = app.querySelector('#tl');
     if (!classes.length) {
@@ -581,13 +582,13 @@
     heat += '</div>';
     const weak = Object.entries(err).sort((a, b) => b[1] - a[1]).slice(0, 8);
     const html = `
-      <a class="back" href="#/teacher/class/${test.classId}?tab=tests">← ${esc(cls?.name || 'Класс')}</a>
+      <a class="back" href="#/teacher/class/${test.classId}?tab=tests">${IS.icon('chevron-left', 16)} ${esc(cls?.name || 'Класс')}</a>
       <div class="cab-title"><div><h1>${esc(test.title)}</h1><p class="lead">Таблицы ${test.tables.join(', ')} · ${test.count} вопросов · ${test.seconds} с на ответ</p></div>
-        <div class="row"><button class="btn ghost" id="csv">⬇ Excel (CSV)</button><button class="btn ghost" onclick="window.print()">🖨 PDF</button></div></div>
+        <div class="row"><button class="btn ghost" id="csv">${IS.icon('download', 16)} Excel (CSV)</button><button class="btn ghost" onclick="window.print()">${IS.icon('printer', 16)} PDF</button></div></div>
       <div class="kpis three">
-        ${K.statTile(done.length, `из ${students.length} прошли`, '✅')}
-        ${K.statTile(avg, avg === null ? 'средний результат' : '% средний результат', '🎯')}
-        ${K.statTile(help.length, 'нужна помощь (<60%)', '🆘')}
+        ${K.statTile(done.length, `Прошли из ${students.length}`)}
+        ${K.statTile(avg, 'Средний результат, %')}
+        ${K.statTile(help.length, 'Нужна помощь, меньше 60%')}
       </div>
       <div class="report-grid">
         <div class="panel"><h2>Результаты</h2>

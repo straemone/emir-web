@@ -691,7 +691,7 @@
       back.className = 'modal-back';
       back.innerHTML = `
         <div class="modal ${wide ? 'wide' : ''}" role="dialog" aria-modal="true" aria-label="${util.esc(title)}">
-          <button class="modal-x" aria-label="Закрыть">✕</button>
+          <button class="modal-x" aria-label="Закрыть">${IS.icon ? IS.icon('x', 18) : '✕'}</button>
           ${title ? `<h2>${util.esc(title)}</h2>` : ''}
           <div class="modal-body">${html}</div>
           ${actions.length ? `<div class="actions">${actions.map((a, i) => `<button class="btn ${a.kind || ''}" data-i="${i}">${util.esc(a.label)}</button>`).join('')}</div>` : ''}

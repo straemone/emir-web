@@ -7,12 +7,12 @@
   const { esc } = IS.util;
 
   function menu(kind) {
-    const items = [{ tab: 'home', href: '#/', icon: '✦', label: 'Главная' }];
-    if (kind !== 'guest') items.push({ tab: 'cabinet', href: '#/cabinet', icon: kind === 'teacher' ? '🎓' : '🧑‍🚀', label: 'Кабинет' });
-    items.push({ tab: 'rating', href: '#/rating', icon: '🏆', label: 'Рейтинг' });
-    items.push({ tab: 'help', href: '#/help', icon: '❓', label: 'Помощь' });
-    if (kind !== 'guest') items.push({ tab: 'settings', href: '#/settings', icon: '⚙️', label: 'Настройки' });
-    else items.push({ tab: 'login', href: '#/login', icon: '👤', label: 'Войти' });
+    const items = [{ tab: 'home', href: '#/', icon: 'house', label: 'Главная' }];
+    if (kind !== 'guest') items.push({ tab: 'cabinet', href: '#/cabinet', icon: kind === 'teacher' ? 'graduation-cap' : 'layout-dashboard', label: 'Кабинет' });
+    items.push({ tab: 'rating', href: '#/rating', icon: 'trophy', label: 'Рейтинг' });
+    items.push({ tab: 'help', href: '#/help', icon: 'circle-help', label: 'Помощь' });
+    if (kind !== 'guest') items.push({ tab: 'settings', href: '#/settings', icon: 'settings', label: 'Настройки' });
+    else items.push({ tab: 'login', href: '#/login', icon: 'log-in', label: 'Войти' });
     return items;
   }
 
@@ -23,18 +23,18 @@
     const kind = me.role === 'guest' ? 'guest' : teacher ? 'teacher' : 'student';
     const items = menu(kind);
     document.getElementById('top').innerHTML = `
-      <a class="brand" href="#/" data-spark><span class="crest">IS</span><span>Intellect School<small>Тренажёры</small></span></a>
+      <a class="brand" href="#/" data-spark><span class="crest">${IS.star(22)}</span><span>Intellect School<small>Тренажёры</small></span></a>
       <nav class="nav" aria-label="Разделы">${items
         .filter((t) => t.tab !== 'login')
         .map((t) => `<a href="${t.href}" data-tab="${t.tab}">${t.label}</a>`)
         .join('')}</nav>
       <div class="top-right">
-        ${teacher ? '' : `<span class="pill gold" id="star-pill" title="Звёзды сегодня">★ <span class="star-count">${s.starsToday}</span></span><span class="pill streak-pill" title="Дней подряд">🔥 ${s.streak}</span>`}
+        ${teacher ? '' : `<span class="pill gold" id="star-pill" title="Звёзды сегодня">${IS.star(14)}<span class="star-count">${s.starsToday}</span></span><span class="pill streak-pill" title="Дней подряд">${IS.icon('flame', 16)}${s.streak}</span>`}
         ${kind === 'guest'
-          ? '<a class="btn sm" href="#/login">Войти</a>'
+          ? '<a class="nav-login" href="#/login">Войти</a><a class="btn sm" href="#/register">Регистрация</a>'
           : `<a class="me" href="#/cabinet" title="Мой кабинет">${IS.ui.avatar(me, 38)}<b>${esc(me.name.split(' ')[0])}</b></a>`}
       </div>`;
-    document.getElementById('tabbar').innerHTML = items.map((t) => `<a href="${t.href}" data-tab="${t.tab}"><i>${t.icon}</i>${t.label}</a>`).join('');
+    document.getElementById('tabbar').innerHTML = items.map((t) => `<a href="${t.href}" data-tab="${t.tab}"><i>${IS.icon(t.icon, 20)}</i>${t.label}</a>`).join('');
     IS.ui.setTab(IS.currentTab || '');
   }
 

@@ -17,9 +17,9 @@
       skills: ['Правописание', 'Словарный запас', 'Перевод', 'Выступление перед жюри'],
       facts: [['2 469', 'слов'], ['4', 'уровня'], ['14', 'раундов'], ['3', 'режима']],
       modes: [
-        { icon: '✍️', title: 'Тренировка', desc: 'Перевод → слово. Подсказка открывает буквы, в конце — «Повторить ошибки».', href: '#/spelling/play' },
-        { icon: '🏆', title: 'Олимпиада', desc: 'Слово на экране для жюри, ученик называет буквы вслух. Клавиши 1 и 2.', href: '#/spelling/olympiad' },
-        { icon: '📖', title: 'Список слов', desc: 'Все слова уровня с переводом и поиском, отметки «выучено».', href: '#/spelling/words' },
+        { icon: 'pencil-line', title: 'Тренировка', desc: 'Перевод → слово. Подсказка открывает буквы, в конце — «Повторить ошибки».', href: '#/spelling/play' },
+        { icon: 'trophy', title: 'Олимпиада', desc: 'Слово на экране для жюри, ученик называет буквы вслух. Клавиши 1 и 2.', href: '#/spelling/olympiad' },
+        { icon: 'book-open', title: 'Список слов', desc: 'Все слова уровня с переводом и поиском, отметки «выучено».', href: '#/spelling/words' },
       ],
     },
     table: {
@@ -30,9 +30,9 @@
       skills: ['Таблица умножения', 'Скорость счёта', 'Приёмы и закономерности'],
       facts: [['100', 'звёзд на карте'], ['4', 'уровня звезды'], ['1–16', 'дней между повторами'], ['25', 'вопросов в проверке']],
       modes: [
-        { icon: '⭐', title: 'Тренировка дня', desc: '20 вопросов: сначала слабые и те, что пора повторить. При ошибке — приём с картинкой.', href: '#/table/daily' },
-        { icon: '📚', title: 'Изучение', desc: 'Одна таблица: правило, закономерности и вопросы без таймера.', href: '#/table/study' },
-        { icon: '⏱️', title: 'Проверка', desc: '25 вопросов по 6 секунд, без подсказок. Узнай, что уже знаешь твёрдо.', href: '#/table/check' },
+        { icon: 'refresh-cw', title: 'Тренировка дня', desc: '20 вопросов: сначала слабые и те, что пора повторить. При ошибке — приём с картинкой.', href: '#/table/daily' },
+        { icon: 'library', title: 'Изучение', desc: 'Одна таблица: правило, закономерности и вопросы без таймера.', href: '#/table/study' },
+        { icon: 'timer', title: 'Проверка', desc: '25 вопросов по 6 секунд, без подсказок. Узнай, что уже знаешь твёрдо.', href: '#/table/check' },
       ],
     },
     anzan: {
@@ -43,9 +43,9 @@
       skills: ['Устный счёт', 'Внимание', 'Память', 'Скорость'],
       facts: [['4', 'готовых уровня'], ['2–30', 'чисел в примере'], ['0,1–9,9 с', 'на число'], ['до 10', 'игроков']],
       modes: [
-        { icon: '⚡', title: 'Один пример', desc: 'Отсчёт, вспышки чисел, ответ и разбор. «Повторить этот же» или следующий.', href: '#/anzan/play', anzanMode: 'one' },
-        { icon: '🔁', title: 'Серия', desc: '5, 10 или 20 примеров подряд, в конце — время и точность.', href: '#/anzan/play', anzanMode: 'series' },
-        { icon: '👥', title: 'Режим класса', desc: 'До 10 игроков на одном экране, у каждого свой пример, таблица мест.', href: '#/anzan/class', anzanMode: 'class' },
+        { icon: 'zap', title: 'Один пример', desc: 'Отсчёт, вспышки чисел, ответ и разбор. «Повторить этот же» или следующий.', href: '#/anzan/play', anzanMode: 'one' },
+        { icon: 'list-checks', title: 'Серия', desc: '5, 10 или 20 примеров подряд, в конце — время и точность.', href: '#/anzan/play', anzanMode: 'series' },
+        { icon: 'users', title: 'Режим класса', desc: 'До 10 игроков на одном экране, у каждого свой пример, таблица мест.', href: '#/anzan/class', anzanMode: 'class' },
       ],
     },
   };
@@ -53,25 +53,25 @@
   /** Верх главной: гостю — приглашение, ученику — его день, учителю — кабинет. */
   function hero(me) {
     if (me.role === 'guest') {
-      return `<div class="panel glow hub-hero">
-        <div><span class="badge gold">✦ Intellect School · Бишкек</span>
-          <h2>Тренажёры, которые <span class="gold-text">зажигают звёзды</span></h2>
-          <p class="muted">Попробуй любой тренажёр прямо сейчас. С аккаунтом прогресс сохраняется, появляются кабинет, награды и задания учителя.</p></div>
-        <div class="row"><a class="btn" href="#/register">Создать аккаунт →</a><a class="btn ghost" href="#/login">Войти</a></div>
+      return `<div class="hub-hero guest">
+        <span class="eyebrow">Intellect School · Бишкек</span>
+        <h2>Каждый верный ответ <span class="gold-text">зажигает звезду</span></h2>
+        <p class="lead">Слова олимпиады Spelling Bee, таблица умножения и счёт в уме. Попробуй любой тренажёр без аккаунта, а с аккаунтом прогресс сохранится и учитель увидит твои звёзды.</p>
+        <div class="row"><a class="btn big" href="#/register">Создать аккаунт</a><a class="btn big ghost" href="#hub-pick" data-scroll>Попробовать без входа</a></div>
       </div>`;
     }
     if (IS.auth.isTeacher()) {
       const classes = IS.classes.visible(me);
       const n = classes.reduce((k, c) => k + IS.classes.students(c.id).length, 0);
-      return `<div class="panel hub-hero slim"><div class="row">${IS.ui.avatar(me, 46)}<div><b>${esc(me.name)}</b><span class="muted small">${count(classes.length, ['класс', 'класса', 'классов'])} · ${count(n, ['ученик', 'ученика', 'учеников'])}</span></div></div>
-        <a class="btn" href="#/cabinet">Кабинет учителя →</a></div>`;
+      return `<div class="panel hub-hero slim"><div class="row">${IS.ui.avatar(me, 40)}<div><b>${esc(me.name)}</b><span class="muted small">${count(classes.length, ['класс', 'класса', 'классов'])} · ${count(n, ['ученик', 'ученика', 'учеников'])}</span></div></div>
+        <a class="btn" href="#/cabinet">Кабинет учителя</a></div>`;
     }
     const s = IS.progress.stats();
     const left = Math.max(0, s.goal - s.starsToday);
     const tasks = IS.assignments.mine().filter((a) => !a.complete).length + IS.tests.mine().length;
     return `<div class="panel hub-hero slim">
-      <div class="row">${IS.ui.goalRing(s.starsToday, s.goal, 64)}<div><b>Привет, ${esc(me.name.split(' ')[0])}!</b><span class="muted small">${left ? `До цели дня ${count(left, ['звезда', 'звезды', 'звёзд'])}` : 'Цель дня выполнена 🌟'} · 🔥 ${s.streak}</span></div></div>
-      <div class="row">${tasks ? `<a class="btn ghost" href="#/my/tasks">📌 Задания · ${tasks}</a>` : ''}<a class="btn" href="#/cabinet">Мой кабинет →</a></div>
+      <div class="row">${IS.ui.goalRing(s.starsToday, s.goal, 64)}<div><b>Цель дня</b><span class="muted small">${left ? `Ещё ${count(left, ['звезда', 'звезды', 'звёзд'])}` : 'Выполнена'} · серия ${count(s.streak, ['день', 'дня', 'дней'])}</span></div></div>
+      <div class="row">${tasks ? `<a class="btn ghost" href="#/my/tasks">${IS.icon('pin', 16)}Задания <span class="mono muted">${tasks}</span></a>` : ''}<a class="btn" href="#/cabinet">Мой кабинет</a></div>
     </div>`;
   }
 
@@ -87,20 +87,20 @@
         ${hero(me)}
         <div class="hub-head stagger">
           <div><span class="eyebrow">Звёздная карта</span><h1>Тренажёры</h1>
-            <p class="lead">Выбери тренажёр — посмотри, что в нём есть и как у тебя дела, — и выбери режим.</p></div>
+            <p class="lead">Выбери тренажёр, посмотри свой прогресс и начни с нужного режима</p></div>
           <div class="tabs">
             <a href="#/" class="${subject === 'all' ? 'on' : ''}">Все</a>
             <a href="#/?s=english" class="${subject === 'english' ? 'on' : ''}">Английский</a>
             <a href="#/?s=math" class="${subject === 'math' ? 'on' : ''}">Математика</a>
           </div>
         </div>
-        <div class="hub-pick stagger">${list
+        <div class="hub-pick stagger" id="hub-pick">${list
           .map((t) => {
             const s = t.summary(me.id);
             const i = INFO[t.id] || {};
             return `<button class="hub-card ${t.id === selected ? 'on' : ''}" data-t="${t.id}" style="--c:${t.color}" data-spark>
               ${IS.ui.planet(t, { size: 'lg', pct: s.pct })}
-              <span class="badge">${esc(i.subject || '')}</span>
+              <span class="hub-subject">${esc(i.subject || '')}</span>
               <b>${esc(t.title)}</b>
               <span class="muted small">${esc(s.line)}</span>
               <span class="hub-pct">${Math.round(s.pct * 100)}%</span>
@@ -109,12 +109,16 @@
           .join('')}</div>
         <div id="hub-detail"></div>
         <div class="hub-how stagger">
-          <div class="panel"><span class="how-n">1</span><h3>Выбери тренажёр</h3><p class="muted">Английский или математика — начать можно с любого.</p></div>
-          <div class="panel"><span class="how-n">2</span><h3>Выбери режим</h3><p class="muted">Тренировка, проверка, олимпиада или игра всем классом.</p></div>
-          <div class="panel"><span class="how-n">3</span><h3>Зажигай звёзды</h3><p class="muted">Каждый верный ответ — звезда. ${me.role === 'student' ? 'Они видны в твоём кабинете и у учителя.' : 'Войди в аккаунт, чтобы прогресс сохранялся.'}</p></div>
+          <div class="how"><span class="how-n">1</span><h3>Выбери тренажёр</h3><p class="muted">Английский или математика — начать можно с любого</p></div>
+          <div class="how"><span class="how-n">2</span><h3>Выбери режим</h3><p class="muted">Тренировка, проверка, олимпиада или игра всем классом</p></div>
+          <div class="how"><span class="how-n">3</span><h3>Зажигай звёзды</h3><p class="muted">Каждый верный ответ — звезда. ${me.role === 'student' ? 'Они видны в твоём кабинете и у учителя.' : 'Войди в аккаунт, чтобы прогресс сохранялся.'}</p></div>
         </div>
       </section>`;
 
+    app.querySelector('[data-scroll]')?.addEventListener('click', (e) => {
+      e.preventDefault();
+      app.querySelector('#hub-pick').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
     const box = app.querySelector('#hub-detail');
     const draw = () => {
       const t = IS.trainer(selected);
@@ -126,7 +130,7 @@
       const mist = IS.progress.topMistakes(me.id, t.id, 5);
       const last = recent && recent.trainer === t.id ? recent : null;
       box.innerHTML = `
-        <div class="panel glow hub-detail" style="--c:${t.color}">
+        <div class="panel hub-detail" style="--c:${t.color}">
           <div class="hd-main">
             <div class="hd-title">${IS.ui.planet(t, { size: 'md', ring: false })}
               <div><span class="eyebrow">${esc(i.subject)}</span><h2>${esc(t.title)}</h2><span class="muted small">${esc(i.who)} · ${esc(i.time)}</span></div></div>
@@ -135,22 +139,22 @@
             <div class="hd-facts">${i.facts.map(([n, l]) => `<div><b>${esc(n)}</b><span>${esc(l)}</span></div>`).join('')}</div>
           </div>
           <div class="hd-me">
-            <h3>${me.role === 'guest' ? 'Твой прогресс (гость)' : 'Твой прогресс'}</h3>
-            <div class="hd-ring">${IS.ui.goalRing(Math.round(s.pct * 100), 100, 108).replace(`${Math.round(s.pct * 100)}/100`, `${Math.round(s.pct * 100)}%`)}<div><b>${esc(s.line)}</b><span class="muted small">${last ? `Последний раз: ${esc(last.note || '')} · ${date(last.at, true)}` : 'Ещё не занимался(ась) здесь'}</span></div></div>
+            <h3>${me.role === 'guest' ? 'Прогресс гостя' : 'Твой прогресс'}</h3>
+            <div class="hd-ring">${IS.ui.goalRing(Math.round(s.pct * 100), 100, 108).replace(`${Math.round(s.pct * 100)}/100`, `${Math.round(s.pct * 100)}%`)}<div><b>${esc(s.line)}</b><span class="muted small">${last ? `Последний раз: ${esc(last.note || '')} · ${date(last.at, true)}` : 'Здесь ещё нет ответов'}</span></div></div>
             <div class="hd-stats">
               <div><b>${today[0]}</b><span>сегодня верно</span></div>
               <div><b>${fmt(tot.t)}</b><span>ответов всего</span></div>
               <div><b>${tot.t ? pct(tot.c, tot.t) + '%' : '—'}</b><span>точность</span></div>
             </div>
-            ${mist.length ? `<span class="muted small">Чаще всего ошибки:</span><div class="chips">${mist.map(([w, n]) => `<span class="badge bad">${esc(w)} · ${n}</span>`).join('')}</div>` : ''}
+            ${mist.length ? `<span class="muted small">Частые ошибки</span><div class="chips">${mist.map(([w, n]) => `<span class="badge mist"><span class="mono">${esc(w)}</span><small>${n}</small></span>`).join('')}</div>` : ''}
           </div>
         </div>
         <h2 class="hub-modes-title">Выбери режим</h2>
         <div class="hub-modes">${i.modes
           .map((m, k) => `<a class="panel hover hub-mode" href="${m.href}" data-anzan="${m.anzanMode || ''}" style="--c:${t.color};animation-delay:${k * 70}ms" data-spark>
-            <span class="hm-icon">${m.icon}</span><h3>${esc(m.title)}</h3><p class="muted">${esc(m.desc)}</p><span class="btn sm">Начать →</span></a>`)
+            <span class="hm-icon">${IS.icon(m.icon)}</span><h3>${esc(m.title)}</h3><p class="muted">${esc(m.desc)}</p><span class="btn sm">Начать</span></a>`)
           .join('')}
-          <a class="panel hover hub-mode alt" href="#/${t.id}" style="animation-delay:${i.modes.length * 70}ms" data-spark><span class="hm-icon">⚙️</span><h3>Уровни и настройки</h3><p class="muted">Открыть страницу тренажёра: уровень, раунды, свои настройки, статистика.</p><span class="btn sm ghost">Открыть →</span></a>
+          <a class="panel hover hub-mode alt" href="#/${t.id}" style="animation-delay:${i.modes.length * 70}ms" data-spark><span class="hm-icon">${IS.icon('sliders-horizontal')}</span><h3>Уровни и настройки</h3><p class="muted">Страница тренажёра: уровень, раунды, свои настройки и статистика</p><span class="btn sm ghost">Открыть</span></a>
         </div>`;
       IS.ui.animateIn(box);
       // Режим Анзана (один пример / серия / класс) запоминаем перед переходом.
